@@ -1,0 +1,21 @@
+const fs=require('node:fs')
+const assert=require('node:assert/strict')
+const read=file=>fs.readFileSync(file,'utf8').trim()
+const items=require('node:vm').runInNewContext(read('items.js')+';items')
+assert.equal(new Set(items.map(x=>x.id)).size,100)
+const embedded={}
+for(const item of items){
+  assert(item.grams>=1 && item.grams<=1e6 && item.fact)
+  const png=fs.readFileSync('images/'+item.id+'.png')
+  assert.equal(png.toString('ascii',1,4),'PNG')
+  assert.equal(png.toString('ascii',png.length-8,png.length-4),'IEND')
+  embedded[item.id]='data:image/png;base64,'+png.toString('base64')
+}
+const output=read('index.html')
+  .replace(/<link rel="stylesheet" href="style\.css"\s*\/?\s*>/,()=>'<style>'+read('style.css')+'</style>')
+  .replace('<script src="items.js">',()=>'<script>const embedded='+JSON.stringify(embedded)+'</script>\n<script src="items.js">')
+  .replace(/<script src="(\w+\.js)"><\/script>/g,(_,src)=>'<script>\n'+read(src)+'\n</script>')
+  .replace('</html>',()=>'<!-- Microsoft Fluent Emoji\n'+read('data/LICENSE.txt')+'\n-->\n</html>')
+assert(output.includes('<style>') && !output.includes('<script src='),'Offline assets missing')
+fs.writeFileSync('WeightGuessr.html',output)
+console.log(items.length+' items, '+Math.round(Buffer.byteLength(output)/1024)+' KiB')
