@@ -662,6 +662,46 @@ function celebrate(score){
 </script>
   <script>
 const imagesFor=id=>typeof embedded==='undefined'?'images/'+id+'.png':embedded[id]
+let roundImages=[]
+function loadPicture(item,priority){
+  const image=new Image()
+  image.alt=''
+  image.fetchPriority=priority
+  image.src=imagesFor(item.id)
+  return image
+}
+function showPicture(index){
+  const art=get('art')
+  const image=roundImages[index]
+  // Swap nodes instead of changing src on the previous round's visible image.
+  image.id='picture'
+  art.replaceChildren(image)
+  if(image.complete && image.naturalWidth)return
+  image.hidden=true
+  const status=document.createElement('p')
+  status.setAttribute('role','status')
+  status.textContent='Загружаем картинку…'
+  art.append(status)
+  function finish(){
+    image.onload=image.onerror=null
+    if(image.parentNode!==art)return
+    if(image.naturalWidth){
+      status.remove()
+      image.hidden=false
+      return
+    }
+    const retry=document.createElement('button')
+    retry.type='button'
+    retry.textContent='Загрузить ещё раз'
+    retry.onclick=()=>{
+      roundImages[index]=loadPicture(deck[index],'high')
+      showPicture(index)
+    }
+    status.replaceChildren('Картинка не загрузилась. ',retry)
+  }
+  image.onload=image.onerror=finish
+  if(image.complete)finish()
+}
 function format(g){
   if(g===1000000)return '1 т'
   if(g<1000 || g%10!==0)return g+' г'
@@ -710,6 +750,7 @@ function start(){
   if(queue.length<10)queue=makeQueue()
   recent=queue.splice(0,10)
   deck=recent.map(id=>byId.get(id))
+  roundImages=deck.map((item,i)=>loadPicture(item,i===0?'high':'low'))
   try{localStorage.setItem('wg.rotation',JSON.stringify({queue,recent}))}catch{}
   attempts=[]
   scores=[]
@@ -740,7 +781,7 @@ function round(){
   const item=deck[scores.length]
   get('round').textContent='Раунд '+(scores.length+1)+' из 10'
   get('progress').innerHTML=deck.map((_,i)=>i<scores.length?'<i style="background:'+palette(scores[i])+'"></i>':i===scores.length?'<i class="on"></i>':'<i></i>').join('')
-  get('picture').src=imagesFor(item.id)
+  showPicture(scores.length)
   get('name').textContent=item.name
   get('detail').textContent=item.detail
   reveal(false)
