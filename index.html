@@ -3,7 +3,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>WeightGuessr — Сколько весит?</title>
-  <link rel="stylesheet" href="style.css?v=2" />
+  <link rel="stylesheet" href="style.css?v=3" />
   <header>
     <strong
       ><svg viewBox="0 0 40 40" width="38" aria-hidden="true">
@@ -111,11 +111,8 @@
         />
       </div>
       <h1>Угадай вес</h1>
-      <p>Чем точнее ответ, тем больше очков.</p>
-      <div class="modes">
-        <button id="begin" class="primary">Классика <small>10 раундов</small></button>
-        <button id="endless" class="secondary">Бесконечный режим <small>3 жизни</small></button>
-      </div>
+      <p>До 100 очков за каждый ответ.</p>
+      <button id="begin" class="primary" aria-haspopup="dialog" aria-controls="chooseMode">Начать игру</button>
       <button id="rules">Как играть?</button>
     </section>
     <div id="play" hidden>
@@ -212,6 +209,16 @@
     </div>
   </main>
   <canvas id="confetti" hidden aria-hidden="true"></canvas>
+  <dialog id="chooseMode" aria-labelledby="modeTitle">
+    <h2 id="modeTitle">Выбери режим</h2>
+    <form method="dialog">
+      <div class="modes">
+        <button value="classic" class="primary">Классика <small>10 раундов</small></button>
+        <button value="endless" class="secondary">Бесконечный режим <small>3 жизни</small></button>
+      </div>
+      <button value="back" class="back">Назад</button>
+    </form>
+  </dialog>
   <dialog id="instructions">
     <h2>Как играть</h2>
     <p>
@@ -230,18 +237,13 @@
     <p>
       Звание зависит от суммы очков за одну игру. В статистику попадают только завершённые партии.
     </p>
-    <p>
-      Для продуктов и животных используем примеры из таблиц, для спорта —
-      ориентир в пределах нормы. Значения округлены. Картинки условные.
-    </p>
     <form method="dialog"><button class="primary">Понятно</button></form>
   </dialog>
   <dialog id="leave" aria-labelledby="leaveTitle">
-    <h2 id="leaveTitle">Выйти из игры?</h2>
-    <p>Эта партия не попадёт в статистику.</p>
+    <h2 id="leaveTitle">Перейти в главное меню?</h2>
     <form method="dialog">
-      <button class="primary" value="stay" autofocus>Продолжить</button>
-      <button class="secondary" value="quit">Выйти в меню</button>
+      <button class="primary" value="stay" autofocus>Продолжить игру</button>
+      <button class="secondary" value="quit">Перейти в меню</button>
     </form>
   </dialog>
   <dialog id="statistics" aria-labelledby="statsTitle">
@@ -254,11 +256,11 @@
       <button data-mode="endless">Бесконечный</button>
     </div>
     <div id="numbers" aria-live="polite"></div>
-    <p id="storageNote">Сохраняется в этом браузере.</p>
+    <p id="storageNote" role="status" hidden></p>
   </dialog>
   <script src="items.js"></script>
   <script src="sound.js?v=2"></script>
   <script src="effects.js"></script>
-  <script src="stats.js?v=2"></script>
-  <script src="game.js?v=2"></script>
+  <script src="stats.js?v=3"></script>
+  <script src="game.js?v=3"></script>
 </html>

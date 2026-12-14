@@ -6,7 +6,11 @@ const emptyStats=()=>({
   categories:Object.fromEntries(groups.map(name=>[name,{points:0,count:0}]))
 })
 const memoryStats={}
-const storageFailed=()=>{get('storageNote').textContent='Хранилище недоступно. Статистика сохранится только до обновления страницы.'}
+function storageFailed(){
+  const note=get('storageNote')
+  note.textContent='Не удалось сохранить статистику.'
+  note.hidden=false
+}
 function readStats(mode){
   if(memoryStats[mode])return memoryStats[mode]
   const data=emptyStats()

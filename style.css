@@ -127,8 +127,13 @@ main:has(#intro:not([hidden])){margin:0 auto;min-height:calc(100svh - 80px);disp
 #intro h1{font-size:clamp(44px,8vh,64px);letter-spacing:-.05em}
 #intro p{font-size:clamp(14px,3.8vw,18px);margin-top:14px;color:#b5bcc6;text-wrap:balance}
 
-#rules{font-size:15px;color:#aab5be;padding:12px 20px;border-radius:12px}
-#rules:hover{color:var(--green);background:transparent}
+#begin{display:block;max-width:330px;margin:32px auto 10px}
+#rules,.back{font-size:15px;color:#aab5be;padding:12px 20px;border-radius:12px}
+#rules:hover,.back:hover{color:var(--green);background:transparent}
+#chooseMode,#leave{text-align:center;width:min(400px,94%);max-width:94%;padding:26px}
+#chooseMode{padding-bottom:14px}
+@media(max-width:400px){#chooseMode,#leave{padding:22px 14px}#chooseMode{padding-bottom:10px}#leaveTitle{font-size:21px}}
+@media(max-height:600px){#begin{margin-top:16px}}
 @media(max-width:600px){.hero:before{inset:0}}
 @media(max-height:550px){.hero{width:41vh}#intro h1{font-size:36px}}
 

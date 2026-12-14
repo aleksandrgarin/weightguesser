@@ -295,19 +295,30 @@ function home(){
   stopConfetti()
   get('play').hidden=true
   get('intro').hidden=false
-  get(mode==='classic'?'begin':'endless').focus({preventScroll:true})
+  get('begin').focus({preventScroll:true})
   window.scrollTo(0,0)
 }
 get('menu').onclick=()=>{
   if(ended)return home()
-  get('leave').returnValue='stay'
   get('leave').showModal()
 }
-get('leave').onclose=()=>{if(get('leave').returnValue==='quit')home()}
+get('leave').onsubmit=e=>{
+  if(e.submitter?.value!=='quit')return
+  e.preventDefault()
+  get('leave').close()
+  home()
+}
 get('again').onclick=()=>start(mode)
 get('help').onclick=()=>get('instructions').showModal()
-get('begin').onclick=()=>start('classic')
-get('endless').onclick=()=>start('endless')
+const chooser=get('chooseMode')
+get('begin').onclick=()=>chooser.showModal()
+chooser.onsubmit=e=>{
+  const selected=e.submitter?.value
+  if(selected!=='classic'&&selected!=='endless')return
+  e.preventDefault()
+  chooser.close()
+  start(selected)
+}
 get('rules').onclick=get('help').onclick
 get('heroBall').src=imagesFor('basketball')
 get('heroPad').src=imagesFor('video_game')
