@@ -1,5 +1,28 @@
-// Coordinates are fractions of the distance travelled by the range thumb.
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+const motionButton=get('motion')
+let motionPreference, motionTimer
+try{motionPreference=localStorage.getItem('wg.motion')}catch{}
+function motionEnabled(){
+  return motionPreference==null?!reducedMotion.matches:motionPreference==='on'
+}
+function applyMotion(){
+  const enabled=motionEnabled()
+  document.documentElement.classList.toggle('motion',enabled)
+  motionButton.setAttribute('aria-pressed',String(enabled))
+  get('motionHint').textContent=enabled?'Анимации включены':'Анимации выключены'
+  if(!enabled)stopConfetti()
+}
+motionButton.onclick=()=>{
+  motionPreference=motionEnabled()?'off':'on'
+  try{localStorage.setItem('wg.motion',motionPreference)}catch{}
+  applyMotion()
+  clearTimeout(motionTimer)
+  motionButton.classList.add('changed')
+  motionTimer=setTimeout(()=>motionButton.classList.remove('changed'),1400)
+}
+reducedMotion.addEventListener('change',applyMotion)
+
+// Coordinates are fractions of the distance travelled by the range thumb.
 function showComparison(guess,actual){
   const style=get('comparison').style
   style.setProperty('--from',guess*100+'%')
@@ -12,10 +35,10 @@ function stopConfetti(){
   cancelAnimationFrame(confettiFrame)
   get('confetti').hidden=true
 }
-reducedMotion.addEventListener('change',stopConfetti)
+applyMotion()
 function celebrate(score){
   stopConfetti()
-  if(reducedMotion.matches)return
+  if(!motionEnabled())return
   const canvas=get('confetti')
   const ctx=canvas.getContext('2d')
   if(!ctx)return
@@ -27,7 +50,7 @@ function celebrate(score){
   const art=get('art').getBoundingClientRect()
   const originY=Math.min(height*.65,Math.max(art.bottom,height*.4))
   const spread=Math.min(width*.48,410)
-  const colors=['#73e7ba','#ffd180','#9dbfff','#ff938f','#c4abff','#f4f6fa']
+  const colors=score===100?['#ffd180','#fff6cf','#ffb54e','#73e7ba']:['#73e7ba','#ffd180','#9dbfff','#ff938f','#c4abff','#f4f6fa']
   const particles=Array.from({length:score===100?106:66},(_,i)=>{
     const side=i%2?1:-1
     return {
@@ -55,7 +78,16 @@ function celebrate(score){
         ctx.translate(x,y)
         ctx.rotate(p.phase+p.spin*t)
         ctx.fillStyle=p.color
-        ctx.fillRect(-p.size/2,-p.size/4,p.size,p.size*.65*Math.cos(t*12+p.phase))
+        if(score===100 && p.size>7){
+          const r=p.size*(.8+.25*Math.sin(t*12+p.phase))
+          ctx.beginPath()
+          ctx.moveTo(0,-r)
+          for(let j=0;j<4;j++){
+            ctx.rotate(Math.PI/2)
+            ctx.quadraticCurveTo(-r*.16,-r*.16,0,-r)
+          }
+          ctx.fill()
+        }else ctx.fillRect(-p.size/2,-p.size/4,p.size,p.size*.65*Math.cos(t*12+p.phase))
         ctx.restore()
       }
     }

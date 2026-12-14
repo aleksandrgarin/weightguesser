@@ -49,7 +49,12 @@ const sound=(()=>{
         lastTick=performance.now()
         tone(970,0,.033,.10,330,'triangle')
       }else if(action==='click')tone(520,0,.08,.14,265)
-      else if(action==='answer'){
+      else if(action==='perfect'){
+        // A short bell arpeggio with a soft upper partial on the final note.
+        ;[659,988,1319,1661].forEach((f,i)=>tone(f,i*.085,.44,.14))
+        tone(2637,.255,.53,.045)
+        tone(988,.255,.66,.085)
+      }else if(action==='answer'){
         tone(310,0,.22,.11,760)
         const notes=score>=90?[523,659,784,1047]:score>=50?[440,554]:[330,247,165]
         notes.forEach((f,i)=>tone(f,.18+i*.072,.35,.15,score<50?f*.83:f))

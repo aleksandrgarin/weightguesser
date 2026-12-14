@@ -4,7 +4,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>WeightGuesser — Сколько весит?</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg" />
-  <link rel="stylesheet" href="style.css?v=4" />
+  <link rel="stylesheet" href="style.css?v=5" />
   <!-- Yandex.Metrika counter -->
   <script>
     (() => {
@@ -44,6 +44,13 @@
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 20v-7h4v7zm6 0V4h4v16zm6 0V9h4v11z"/>
         </svg>
+      </button>
+      <button id="motion" class="icon" aria-label="Анимации" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M10 4 Q11 12 18 13 Q11 14 10 22 Q9 14 2 13 Q9 12 10 4Z M19 2V8 M16 5H22"/>
+          <path id="noMotion" d="M3 3L21 21"/>
+        </svg>
+        <span id="motionHint" aria-hidden="true"></span>
       </button>
       <div class="sound">
         <button
@@ -102,7 +109,7 @@
               fill="url(#case)"
               d="M190 144H290Q305 144 309 159L326 232Q329 247 314 247H166Q151 247 154 232L171 159Q175 144 190 144Z"
             />
-            <path fill="url(#case)" d="M143 111H337L318 128H162Z" />
+            <path id="tray" fill="url(#case)" d="M143 111H337L318 128H162Z" />
             <path
               stroke="#498e79"
               d="M174 231L186 164H195M306 231L294 164H285"
@@ -110,7 +117,7 @@
             />
             <circle cx="240" cy="195" r="43" fill="#121c1d" />
             <g id="ticks" stroke-width="2"></g>
-            <path d="M240 195L259 176" stroke-width="4" />
+            <path id="needle" d="M240 195L259 176" stroke-width="4" />
             <circle cx="240" cy="195" r="5" fill="#73e7ba" />
             <path d="M230 216H250" stroke-width="2" />
           </g>
@@ -138,7 +145,7 @@
         >
       </div>
       <div id="progress"></div>
-      <h1 id="title">Сколько весит?</h1>
+      <h1 id="title" tabindex="-1">Сколько весит?</h1>
       <section id="game">
         <div id="art"><img id="picture" alt="" /></div>
         <h2 id="name"></h2>
@@ -203,9 +210,26 @@
             <span>1 г</span><span>100 г</span><span>10 кг</span><span>1 т</span>
           </div>
           <button class="primary" id="check">Проверить</button>
-          <button class="primary" id="next" type="button" hidden></button>
         </form>
       </section>
+      <section id="duel" aria-labelledby="title" hidden>
+        <div class="pair">
+          <div class="choice">
+            <div class="illustration"></div>
+            <button class="choiceButton" type="button" aria-describedby="leftDetail"></button>
+            <p id="leftDetail"></p>
+            <strong></strong>
+          </div>
+          <div class="choice">
+            <div class="illustration"></div>
+            <button class="choiceButton" type="button" aria-describedby="rightDetail"></button>
+            <p id="rightDetail"></p>
+            <strong></strong>
+          </div>
+        </div>
+        <p id="verdict" role="status"></p>
+      </section>
+      <button class="primary" id="next" type="button" hidden></button>
       <section id="finish" hidden>
         <div id="award"></div>
         <div id="total"></div>
@@ -225,6 +249,7 @@
       <div class="modes">
         <button value="classic" class="primary">Классика <small>10 раундов</small></button>
         <button value="endless" class="secondary">Бесконечный режим <small>3 жизни</small></button>
+        <button value="heavier" class="secondary">Что тяжелее? <small>Бета</small></button>
       </div>
       <button value="back" class="back">Назад</button>
     </form>
@@ -243,6 +268,10 @@
     <p>
       В бесконечном режиме у вас три жизни. Ответ ниже 50 очков отнимает одну жизнь.
       Игра заканчивается, когда жизней не осталось.
+    </p>
+    <p>
+      В режиме «Что тяжелее?» выберите более тяжёлый предмет в каждой из 10 пар.
+      Верный выбор приносит 100 очков, ошибка — 0.
     </p>
     <p>
       Звание зависит от суммы очков за одну игру. В статистику попадают только завершённые партии.
@@ -264,13 +293,14 @@
     <div class="modeTabs" role="group" aria-label="Режим игры">
       <button data-mode="classic">Классика</button>
       <button data-mode="endless">Бесконечный</button>
+      <button data-mode="heavier">Что тяжелее?</button>
     </div>
     <div id="numbers" aria-live="polite"></div>
     <p id="storageNote" role="status" hidden></p>
   </dialog>
   <script src="items.js"></script>
-  <script src="sound.js?v=2"></script>
-  <script src="effects.js"></script>
-  <script src="stats.js?v=3"></script>
-  <script src="game.js?v=5"></script>
+  <script src="sound.js?v=3"></script>
+  <script src="effects.js?v=2"></script>
+  <script src="stats.js?v=4"></script>
+  <script src="game.js?v=6"></script>
 </html>

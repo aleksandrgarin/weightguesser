@@ -33,7 +33,11 @@ i.on,.primary{background:var(--green)}
 h1{font-size:clamp(30px,min(5vh,9vw),46px);letter-spacing:-1.6px;line-height:1.1}
 #art{height:clamp(185px,30vh,310px);display:grid;place-items:center;margin:8px 0;position:relative}#art::before{content:"";position:absolute;inset:0;z-index:-1;background:radial-gradient(#394049 1px,transparent 1.3px) center/18px 18px;mask-image:radial-gradient(ellipse,#000 45%,transparent 73%)}
 
-@keyframes appear{from{transform:translateY(7px)}}
+@keyframes appear{
+  from{opacity:0;transform:translateY(12px) scale(.91)}
+  70%{opacity:1;transform:translateY(-2px) scale(1.012)}
+  to{opacity:1;transform:none}
+}
 h2{font-size:24px;letter-spacing:-.65px}
 p,.labels{color:#a2abb8}
 p{margin-top:5px;line-height:1.45}
@@ -70,7 +74,7 @@ dialog::backdrop{background:#0009}
 @media(max-height:800px){header{height:60px}main{margin-top:18px}#progress{margin-bottom:16px}#art{height:27vh;margin:4px 0}.primary{margin-top:13px;height:50px}}
 @media(max-width:550px){header{height:64px;padding:0 5%} #brand{font-size:19px;gap:5px}#brand img{width:30px}.tools{gap:12px}#art{max-height:62vw}h2{font-size:22px}}
 
-#picture{position:absolute;width:90%;height:90%;object-fit:contain;filter:drop-shadow(0 10px 12px #0005);animation:appear .32s ease-out}
+.subject{position:absolute;width:90%;height:90%;object-fit:contain;filter:drop-shadow(0 10px 12px #0005);animation:appear .38s cubic-bezier(.22,.65,.36,1) both}
 .sound{position:relative}
 .icon{width:34px;height:34px;display:grid;place-items:center;padding:0;border-radius:50%}
 .icon svg{width:22px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;stroke-linejoin:round;color:#e3e7ed}
@@ -124,7 +128,8 @@ dialog::backdrop{background:#0009}
  .tools{gap:2px}
  #help,.icon{width:30px;height:30px}
 }
-@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}}
+html:not(.motion) *,
+html:not(.motion) *::before,html:not(.motion) *::after{animation:none!important;transition:none!important}
 
 main:has(#intro:not([hidden])){margin:0 auto;min-height:calc(100svh - 80px);display:grid;align-items:center;padding:24px 0 7vh}
 .hero{position:relative;width:min(100%,75vh);aspect-ratio:480/286;margin:0 auto 6px}
@@ -134,6 +139,19 @@ main:has(#intro:not([hidden])){margin:0 auto;min-height:calc(100svh - 80px);disp
 #heroBall{width:21%;left:39.5%;top:5.4%}
 #heroPad{width:23%;left:2%;top:30%;transform:rotate(-20deg)}
 #heroFruit{width:22%;right:2%;top:26%;transform:rotate(21deg)}
+#heroPad,#heroFruit{animation:drift 5.2s ease-in-out infinite}
+#heroFruit{animation-delay:-2.6s}
+#needle{transform-origin:240px 195px;animation:weigh 5.2s ease-in-out infinite}
+#heroBall,#tray{animation:settle 5.2s ease-in-out infinite}
+#tray{transform-box:view-box}
+@keyframes drift{50%{translate:0 -7%;rotate:4deg}}
+@keyframes settle{0%,55%,100%{translate:0 0}12%{translate:0 3px}25%{translate:0 -1px}38%{translate:0 1px}}
+@keyframes weigh{
+  0%,55%,100%{transform:rotate(0)}
+  12%{transform:rotate(21deg)}
+  25%{transform:rotate(-14deg)}
+  38%{transform:rotate(6deg)}
+}
 #intro h1{font-size:clamp(44px,8vh,64px);letter-spacing:-.05em}
 #intro p{font-size:clamp(14px,3.8vw,18px);margin-top:14px;color:#b5bcc6;text-wrap:balance}
 
@@ -153,13 +171,19 @@ main:has(#intro:not([hidden])){margin:0 auto;min-height:calc(100svh - 80px);disp
 #target{left:var(--to);transform:translate(-50%,-50%);width:15px;height:15px;border-radius:50%;border:2px solid #111317}
 #distance{left:min(var(--from),var(--to));right:calc(100% - max(var(--from),var(--to)));height:4px;margin-top:-2px;transform-origin:var(--origin) center;opacity:.72}
 #confetti{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:2}
-@media(prefers-reduced-motion:no-preference){
-  #target{animation:moveMarker .48s cubic-bezier(.25,.7,.25,1) both,landMarker .46s .46s ease-out}
-  #distance{animation:drawRange .48s cubic-bezier(.25,.7,.25,1) both}
-  #actual{animation:revealWeight .24s .28s ease-out both}
-  #fact{animation:revealWeight .28s .12s ease-out both}
-  #gain{animation:gainPop .3s .46s ease-out}
+#target{animation:moveMarker .48s cubic-bezier(.25,.7,.25,1) both,landMarker .46s .46s ease-out}
+#distance{animation:drawRange .48s cubic-bezier(.25,.7,.25,1) both}
+#actual{animation:revealWeight .24s .28s ease-out both}
+#fact{animation:revealWeight .28s .12s ease-out both}
+#gain{animation:gainPop .3s .46s ease-out}
+.perfect #title,.perfect #verdict{color:#ffd180}
+.perfect #title{animation:gainPop .36s ease-out}
+.perfect #art::after{
+  content:"";position:absolute;height:84%;aspect-ratio:1;border:2px solid #ffd180;border-radius:50%;
+  box-shadow:0 0 25px #ffc76560,inset 0 0 24px #ffc76540;z-index:-1;
+  animation:halo .78s ease-out both;opacity:0
 }
+@keyframes halo{from{transform:scale(.6);opacity:0}25%{opacity:.9}to{transform:scale(1.32);opacity:0}}
 @keyframes moveMarker{from{left:var(--from)}to{left:var(--to)}}
 @keyframes drawRange{from{transform:scaleX(0)}to{transform:scaleX(1)}}
 @keyframes landMarker{from{box-shadow:0 0 0 1px #73e7baaa}to{box-shadow:0 0 0 16px #73e7ba00}}
@@ -222,7 +246,67 @@ main:has(#intro:not([hidden])){margin:0 auto;min-height:calc(100svh - 80px);disp
   #lives{gap:3px}
   #lives svg{width:17px}
 }
-@media(max-width:370px){.tools{gap:2px}.modes button{font-size:15px}}</style>
+@media(max-width:370px){.tools{gap:2px}.modes button{font-size:15px}}
+
+#motion{position:relative}
+#motion[aria-pressed=true] #noMotion{display:none}
+#motion[aria-pressed=false] svg{color:#98a1ae}
+#motionHint{
+  display:none;position:absolute;top:44px;right:-44px;z-index:3;white-space:nowrap;
+  padding:9px 13px;border:1px solid #394049;border-radius:12px;background:#20242b;
+  font-size:13px;font-weight:500;pointer-events:none
+}
+#motion:is(:focus-visible,.changed) #motionHint{display:block}
+@media(hover:hover){#motion:hover #motionHint{display:block}}
+.modes [value=heavier] small{background:#25453e;color:var(--green);opacity:1;border-radius:8px;padding:3px 9px}
+.secondary:hover{border-color:#65707c}
+#title:focus{outline:none}
+.pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px;margin:clamp(18px,4vh,38px) 0 20px}
+.choice{
+  position:relative;display:grid;grid-template-rows:clamp(130px,24vh,215px) 1fr auto auto;
+  align-items:center;gap:8px;padding:16px 14px;border:1px solid #363d47;border-radius:22px;
+  background:linear-gradient(155deg,#22272e,#191d23);transition:background-color .2s,border-color .2s
+}
+.illustration{height:100%;display:grid;place-items:center;position:relative}
+.illustration::before{content:"";position:absolute;inset:0;background:radial-gradient(#414a55 1px,transparent 1.3px) center/16px 16px;mask-image:radial-gradient(ellipse,#000 25%,transparent 73%)}
+.illustration p{position:relative;font-size:13px;z-index:2}
+.illustration button{color:var(--green);padding:4px}
+.choiceButton{padding:0;font-size:clamp(16px,4.4vw,20px);line-height:1.2;letter-spacing:-.4px;text-wrap:balance;overflow-wrap:anywhere}
+.choiceButton::after{content:"";position:absolute;inset:0;border-radius:22px;z-index:1}
+.choiceButton:disabled{cursor:default;color:inherit;opacity:1}
+.choiceButton:hover{background:none}
+.choice:has(:focus-visible){outline:3px solid var(--green);outline-offset:3px}
+.choiceButton:focus{outline:none}
+@media(hover:hover){.choice:has(.choiceButton:enabled):hover{background:#222e2c;border-color:var(--green)}}
+.choice>p{margin:0;min-height:3.9em;font-size:14px;line-height:1.3;text-wrap:balance;overflow-wrap:anywhere}
+.choice strong{line-height:1.25;min-height:1.25em;font-size:21px;color:#c6ccd6}
+.choice strong:empty::before{content:"?";color:#83909f}
+.choice strong:not(:empty){animation:revealWeight .3s ease-out both}
+.winner{background:linear-gradient(155deg,#203b34,#192621);border-color:var(--green)}
+.winner strong{color:var(--green)}
+.lighter.picked{background:#302126;border-color:#ff938f}
+.lighter.picked strong{color:#ff938f}
+.picked::before{
+  content:"✓";position:absolute;top:10px;right:10px;z-index:1;color:#10231b;background:var(--green);
+  width:26px;height:26px;line-height:26px;border-radius:50%;font-weight:700;animation:gainPop .32s ease-out
+}
+.lighter.picked::before{content:"×";background:#ff938f}
+.winner.picked{animation:goldRing .72s ease-out}
+@keyframes goldRing{from{box-shadow:0 0 0 1px #ffd180de}to{box-shadow:0 0 0 13px #ffd18000}}
+#verdict{color:#c1c9d4;font-weight:500}
+@media(max-width:480px){
+  .pair{gap:9px}
+  .choice{padding:12px 8px;grid-template-rows:clamp(95px,30vw,140px) 1fr auto auto}
+  .choice>p{font-size:13px;min-height:5.2em}
+  .choice strong{font-size:18px}
+  .modeTabs button{font-size:12px}
+  #verdict{font-size:14px}
+}
+@media(max-width:350px){
+  #brand{font-size:15px}
+  #brand img{width:25px}
+  .choiceButton{font-size:14px}
+}</style>
   <header>
     <button id="brand" type="button" aria-label="WeightGuesser — в главное меню" disabled>
       <img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHdpZHRoPSI0MCIgaGVpZ2h0PSI0MCIgdmlld0JveD0iMCAwIDQwIDQwIj4KICA8Y2lyY2xlIGN4PSIyMCIgY3k9IjExIiByPSI3IiBzdHJva2U9IiM3M2U3YmEiIHN0cm9rZS13aWR0aD0iNSIgZmlsbD0ibm9uZSIvPgogIDxwYXRoIGZpbGw9IiM3M2U3YmEiIGQ9Ik0xMiAxM0gyOFEzMiAxMyAzMyAxN0wzNyAzMlEzOCAzNyAzMyAzN0g3UTIgMzcgMyAzMkw3IDE3UTggMTMgMTIgMTMiLz4KICA8cGF0aCBkPSJNMTIgMjJsMyA4IDUtOCA1IDggMy04IiBmaWxsPSJub25lIiBzdHJva2U9IiMxMDE0MTUiIHN0cm9rZS13aWR0aD0iMy41IiBzdHJva2UtbGluZWpvaW49InJvdW5kIiBzdHJva2UtbGluZWNhcD0icm91bmQiLz4KPC9zdmc+DQo=" alt="" width="38" height="38" />
@@ -233,6 +317,13 @@ main:has(#intro:not([hidden])){margin:0 auto;min-height:calc(100svh - 80px);disp
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M4 20v-7h4v7zm6 0V4h4v16zm6 0V9h4v11z"/>
         </svg>
+      </button>
+      <button id="motion" class="icon" aria-label="Анимации" aria-pressed="true">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M10 4 Q11 12 18 13 Q11 14 10 22 Q9 14 2 13 Q9 12 10 4Z M19 2V8 M16 5H22"/>
+          <path id="noMotion" d="M3 3L21 21"/>
+        </svg>
+        <span id="motionHint" aria-hidden="true"></span>
       </button>
       <div class="sound">
         <button
@@ -291,7 +382,7 @@ main:has(#intro:not([hidden])){margin:0 auto;min-height:calc(100svh - 80px);disp
               fill="url(#case)"
               d="M190 144H290Q305 144 309 159L326 232Q329 247 314 247H166Q151 247 154 232L171 159Q175 144 190 144Z"
             />
-            <path fill="url(#case)" d="M143 111H337L318 128H162Z" />
+            <path id="tray" fill="url(#case)" d="M143 111H337L318 128H162Z" />
             <path
               stroke="#498e79"
               d="M174 231L186 164H195M306 231L294 164H285"
@@ -299,7 +390,7 @@ main:has(#intro:not([hidden])){margin:0 auto;min-height:calc(100svh - 80px);disp
             />
             <circle cx="240" cy="195" r="43" fill="#121c1d" />
             <g id="ticks" stroke-width="2"></g>
-            <path d="M240 195L259 176" stroke-width="4" />
+            <path id="needle" d="M240 195L259 176" stroke-width="4" />
             <circle cx="240" cy="195" r="5" fill="#73e7ba" />
             <path d="M230 216H250" stroke-width="2" />
           </g>
@@ -327,7 +418,7 @@ main:has(#intro:not([hidden])){margin:0 auto;min-height:calc(100svh - 80px);disp
         >
       </div>
       <div id="progress"></div>
-      <h1 id="title">Сколько весит?</h1>
+      <h1 id="title" tabindex="-1">Сколько весит?</h1>
       <section id="game">
         <div id="art"><img id="picture" alt="" /></div>
         <h2 id="name"></h2>
@@ -392,9 +483,26 @@ main:has(#intro:not([hidden])){margin:0 auto;min-height:calc(100svh - 80px);disp
             <span>1 г</span><span>100 г</span><span>10 кг</span><span>1 т</span>
           </div>
           <button class="primary" id="check">Проверить</button>
-          <button class="primary" id="next" type="button" hidden></button>
         </form>
       </section>
+      <section id="duel" aria-labelledby="title" hidden>
+        <div class="pair">
+          <div class="choice">
+            <div class="illustration"></div>
+            <button class="choiceButton" type="button" aria-describedby="leftDetail"></button>
+            <p id="leftDetail"></p>
+            <strong></strong>
+          </div>
+          <div class="choice">
+            <div class="illustration"></div>
+            <button class="choiceButton" type="button" aria-describedby="rightDetail"></button>
+            <p id="rightDetail"></p>
+            <strong></strong>
+          </div>
+        </div>
+        <p id="verdict" role="status"></p>
+      </section>
+      <button class="primary" id="next" type="button" hidden></button>
       <section id="finish" hidden>
         <div id="award"></div>
         <div id="total"></div>
@@ -414,6 +522,7 @@ main:has(#intro:not([hidden])){margin:0 auto;min-height:calc(100svh - 80px);disp
       <div class="modes">
         <button value="classic" class="primary">Классика <small>10 раундов</small></button>
         <button value="endless" class="secondary">Бесконечный режим <small>3 жизни</small></button>
+        <button value="heavier" class="secondary">Что тяжелее? <small>Бета</small></button>
       </div>
       <button value="back" class="back">Назад</button>
     </form>
@@ -432,6 +541,10 @@ main:has(#intro:not([hidden])){margin:0 auto;min-height:calc(100svh - 80px);disp
     <p>
       В бесконечном режиме у вас три жизни. Ответ ниже 50 очков отнимает одну жизнь.
       Игра заканчивается, когда жизней не осталось.
+    </p>
+    <p>
+      В режиме «Что тяжелее?» выберите более тяжёлый предмет в каждой из 10 пар.
+      Верный выбор приносит 100 очков, ошибка — 0.
     </p>
     <p>
       Звание зависит от суммы очков за одну игру. В статистику попадают только завершённые партии.
@@ -453,6 +566,7 @@ main:has(#intro:not([hidden])){margin:0 auto;min-height:calc(100svh - 80px);disp
     <div class="modeTabs" role="group" aria-label="Режим игры">
       <button data-mode="classic">Классика</button>
       <button data-mode="endless">Бесконечный</button>
+      <button data-mode="heavier">Что тяжелее?</button>
     </div>
     <div id="numbers" aria-live="polite"></div>
     <p id="storageNote" role="status" hidden></p>
@@ -643,7 +757,12 @@ const sound=(()=>{
         lastTick=performance.now()
         tone(970,0,.033,.10,330,'triangle')
       }else if(action==='click')tone(520,0,.08,.14,265)
-      else if(action==='answer'){
+      else if(action==='perfect'){
+        // A short bell arpeggio with a soft upper partial on the final note.
+        ;[659,988,1319,1661].forEach((f,i)=>tone(f,i*.085,.44,.14))
+        tone(2637,.255,.53,.045)
+        tone(988,.255,.66,.085)
+      }else if(action==='answer'){
         tone(310,0,.22,.11,760)
         const notes=score>=90?[523,659,784,1047]:score>=50?[440,554]:[330,247,165]
         notes.forEach((f,i)=>tone(f,.18+i*.072,.35,.15,score<50?f*.83:f))
@@ -694,8 +813,31 @@ const sound=(()=>{
 })()
 </script>
   <script>
-// Coordinates are fractions of the distance travelled by the range thumb.
 const reducedMotion=matchMedia('(prefers-reduced-motion: reduce)')
+const motionButton=get('motion')
+let motionPreference, motionTimer
+try{motionPreference=localStorage.getItem('wg.motion')}catch{}
+function motionEnabled(){
+  return motionPreference==null?!reducedMotion.matches:motionPreference==='on'
+}
+function applyMotion(){
+  const enabled=motionEnabled()
+  document.documentElement.classList.toggle('motion',enabled)
+  motionButton.setAttribute('aria-pressed',String(enabled))
+  get('motionHint').textContent=enabled?'Анимации включены':'Анимации выключены'
+  if(!enabled)stopConfetti()
+}
+motionButton.onclick=()=>{
+  motionPreference=motionEnabled()?'off':'on'
+  try{localStorage.setItem('wg.motion',motionPreference)}catch{}
+  applyMotion()
+  clearTimeout(motionTimer)
+  motionButton.classList.add('changed')
+  motionTimer=setTimeout(()=>motionButton.classList.remove('changed'),1400)
+}
+reducedMotion.addEventListener('change',applyMotion)
+
+// Coordinates are fractions of the distance travelled by the range thumb.
 function showComparison(guess,actual){
   const style=get('comparison').style
   style.setProperty('--from',guess*100+'%')
@@ -708,10 +850,10 @@ function stopConfetti(){
   cancelAnimationFrame(confettiFrame)
   get('confetti').hidden=true
 }
-reducedMotion.addEventListener('change',stopConfetti)
+applyMotion()
 function celebrate(score){
   stopConfetti()
-  if(reducedMotion.matches)return
+  if(!motionEnabled())return
   const canvas=get('confetti')
   const ctx=canvas.getContext('2d')
   if(!ctx)return
@@ -723,7 +865,7 @@ function celebrate(score){
   const art=get('art').getBoundingClientRect()
   const originY=Math.min(height*.65,Math.max(art.bottom,height*.4))
   const spread=Math.min(width*.48,410)
-  const colors=['#73e7ba','#ffd180','#9dbfff','#ff938f','#c4abff','#f4f6fa']
+  const colors=score===100?['#ffd180','#fff6cf','#ffb54e','#73e7ba']:['#73e7ba','#ffd180','#9dbfff','#ff938f','#c4abff','#f4f6fa']
   const particles=Array.from({length:score===100?106:66},(_,i)=>{
     const side=i%2?1:-1
     return {
@@ -751,7 +893,16 @@ function celebrate(score){
         ctx.translate(x,y)
         ctx.rotate(p.phase+p.spin*t)
         ctx.fillStyle=p.color
-        ctx.fillRect(-p.size/2,-p.size/4,p.size,p.size*.65*Math.cos(t*12+p.phase))
+        if(score===100 && p.size>7){
+          const r=p.size*(.8+.25*Math.sin(t*12+p.phase))
+          ctx.beginPath()
+          ctx.moveTo(0,-r)
+          for(let j=0;j<4;j++){
+            ctx.rotate(Math.PI/2)
+            ctx.quadraticCurveTo(-r*.16,-r*.16,0,-r)
+          }
+          ctx.fill()
+        }else ctx.fillRect(-p.size/2,-p.size/4,p.size,p.size*.65*Math.cos(t*12+p.phase))
         ctx.restore()
       }
     }
@@ -801,6 +952,7 @@ function saveGame(mode,run){
   return record
 }
 function gameTitle(mode,points){
+  if(mode==='heavier')return points===1000?'Безошибочный выбор':points>=800?'Острый глаз':points>=500?'Знаток сравнений':'Начинающий оценщик'
   const levels=mode==='classic'
     ? [[1000,'Человек-весы'],[900,'Ювелир'],[750,'Мастер глазомера'],[600,'Знаток веса'],[400,'Оценщик'],[0,'Ученик весовщика']]
     : [[3000,'Легенда весов'],[1500,'Несгибаемый'],[900,'Марафонец'],[500,'Мастер серии'],[200,'Искатель баланса'],[0,'Смелый новичок']]
@@ -814,9 +966,10 @@ function showStats(mode){
   const metrics=[
     ['Игр',data.games],['Ответов',data.rounds],
     ['Средний счёт',data.games?Math.round(data.points/data.games):'—'],
-    ['Рекорд',data.games||data.best?data.best:'—'],
-    ['Точных попаданий',data.perfect],['Ответов на 90+',data.close]
+    ['Рекорд',data.games||data.best?data.best:'—']
   ]
+  if(mode==='heavier')metrics.push(['Верных ответов',data.perfect],['Точность',data.rounds?Math.round(100*data.perfect/data.rounds)+'%':'—'])
+  else metrics.push(['Точных попаданий',data.perfect],['Ответов на 90+',data.close])
   if(mode==='endless')metrics.push(['Больше всего раундов',data.longest])
   const container=get('numbers')
   container.replaceChildren()
@@ -832,7 +985,7 @@ function showStats(mode){
   container.append(grid)
   if(!data.games){
     const hint=document.createElement('p')
-    hint.textContent=data.best?'Старый рекорд сохранён. История начнётся со следующей партии.':'Завершите игру в этом режиме, чтобы увидеть график и результаты по категориям.'
+    hint.textContent=data.best?'Старый рекорд сохранён. История начнётся со следующей партии.':'Завершите игру в этом режиме, чтобы увидеть статистику.'
     container.append(hint)
     return
   }
@@ -840,7 +993,7 @@ function showStats(mode){
   heading.textContent='Последние игры'
   const chart=document.createElement('div')
   chart.className='bars'
-  const max=mode==='classic'?1000:Math.max(1,...data.recent)
+  const max=mode==='endless'?Math.max(1,...data.recent):1000
   data.recent.forEach((value,i)=>{
     const col=document.createElement('div')
     const bar=document.createElement('i'),label=document.createElement('b'),num=document.createElement('small')
@@ -850,9 +1003,11 @@ function showStats(mode){
     col.append(label,bar,num)
     chart.append(col)
   })
+  container.append(heading,chart)
+  if(mode==='heavier')return
   const title=document.createElement('h3')
   title.textContent='Средние очки за ответ'
-  container.append(heading,chart,title)
+  container.append(title)
   for(const name of groups){
     const {count,points}=data.categories[name]
     if(!count)continue
@@ -884,11 +1039,11 @@ function loadPicture(item,priority){
   image.src=imagesFor(item.id)
   return image
 }
-function showPicture(index){
-  const art=get('art')
+function showPicture(index,art=get('art')){
   const image=roundImages[index]
   // Swap nodes instead of changing src on the previous round's visible image.
-  image.id='picture'
+  if(art.id==='art')image.id='picture'
+  image.className='subject'
   art.replaceChildren(image)
   if(image.complete && image.naturalWidth)return
   image.hidden=true
@@ -909,7 +1064,7 @@ function showPicture(index){
     retry.textContent='Загрузить ещё раз'
     retry.onclick=()=>{
       roundImages[index]=loadPicture(deck[index],'high')
-      showPicture(index)
+      showPicture(index,art)
     }
     status.replaceChildren('Картинка не загрузилась. ',retry)
   }
@@ -932,6 +1087,7 @@ function shuffle(list){
   return list
 }
 const palette=score=>score>=90?'#73e7ba':score>=50?'#ffd180':'#ff938f'
+const modeNames={classic:'Классика',endless:'Бесконечный режим',heavier:'Что тяжелее?'}
 const byId=new Map(items.map(item=>[item.id,item]))
 let queue=[],recent=[],endlessQueue=[],countFrame,countTimer
 try{
@@ -956,7 +1112,33 @@ function makeQueue(){
   if(first>0)[games[0],games[first]]=[games[first],games[0]]
   return games.flatMap(game=>shuffle(game))
 }
+// Draw distinct pairs with progressively closer weights. Randomize the winning side.
+function makePairs(){
+  const pool=shuffle([...items]), result=[]
+  for(let i=0;i<10;i++){
+    const [min,max]=i<3?[1.8,4]:i<7?[1.3,1.8]:[1.05,1.3]
+    let a,b
+    for(const item of pool){
+      a=item
+      b=pool.find(other=>{
+        const ratio=Math.max(a.grams,other.grams)/Math.min(a.grams,other.grams)
+        return ratio>=min && ratio<max
+      })
+      if(b)break
+    }
+    if(!b)b=pool.find(other=>other.grams!==a.grams)
+    result.push(...shuffle([a,b]))
+    pool.splice(pool.indexOf(a),1)
+    pool.splice(pool.indexOf(b),1)
+  }
+  return result
+}
 function loadBatch(){
+  if(mode==='heavier'){
+    deck=makePairs()
+    roundImages=deck.map((item,i)=>loadPicture(item,i<2?'high':'low'))
+    return
+  }
   // A new endless run gets its own full pool, independent of classic progress.
   if(mode==='endless'){
     if(run.rounds===0||!endlessQueue.length)endlessQueue=makeQueue()
@@ -980,7 +1162,8 @@ function start(selected,replay=false){
   get('intro').hidden=true
   get('play').hidden=false
   get('brand').disabled=false
-  get('game').hidden=false
+  get('game').hidden=mode==='heavier'
+  get('duel').hidden=mode!=='heavier'
   get('finish').hidden=true
   get('history').hidden=true
   get('history').replaceChildren()
@@ -989,7 +1172,7 @@ function start(selected,replay=false){
   round()
   window.scrollTo(0,0)
   window.gameGoal?.('game_start',{mode})
-  window.gameGoal?.(mode==='classic'?'classic_start':'endless_start',{mode})
+  if(mode!=='heavier')window.gameGoal?.(mode+'_start',{mode})
   if(replay)window.gameGoal?.('game_replay',{mode})
 }
 function update(value=run.points){
@@ -1002,7 +1185,7 @@ function stopCount(){
 }
 function reveal(answered){
   for(const id of ['detail','entry','check'])get(id).hidden=answered
-  for(const id of ['fact','result','comparison','next'])get(id).hidden=!answered
+  for(const id of ['fact','result','comparison'])get(id).hidden=!answered
   slider.disabled=answered
 }
 function renderLives(){
@@ -1011,19 +1194,22 @@ function renderLives(){
   hearts.innerHTML=[0,1,2].map(n=>`<svg aria-hidden="true" viewBox="0 0 24 24" class="${n<lives?'full':''}"><path d="M12 21 3 12C-3 5 6-1 12 6 18-1 27 5 21 12Z"/></svg>`).join('')
 }
 function round(){
-  get('title').textContent='Сколько весит?'
+  get('title').textContent=mode==='heavier'?'Что тяжелее?':'Сколько весит?'
+  get('play').classList.remove('perfect')
+  get('next').hidden=true
   stopCount()
   update()
   const index=run.rounds%10
   if(index===0)loadBatch()
-  const item=deck[index]
-  get('round').textContent='Раунд '+(run.rounds+1)+(mode==='classic'?' из 10':'')
-  if(mode==='classic'){
-    get('progress').innerHTML=deck.map((_,i)=>i<index?'<i style="background:'+palette(lastRounds[i].score)+'"></i>':i===index?'<i class="on"></i>':'<i></i>').join('')
+  get('round').textContent='Раунд '+(run.rounds+1)+(mode==='endless'?'':' из 10')
+  if(mode!=='endless'){
+    get('progress').innerHTML=Array.from({length:10},(_,i)=>i<index?'<i style="background:'+palette(lastRounds[i].score)+'"></i>':i===index?'<i class="on"></i>':'<i></i>').join('')
   }else{
     get('progress').replaceChildren()
     renderLives()
   }
+  if(mode==='heavier')return showPair()
+  const item=deck[index]
   showPicture(index)
   get('name').textContent=item.name
   get('detail').textContent=item.detail
@@ -1094,10 +1280,14 @@ get('done').onclick=()=>{
   if(field.reportValidity())setWeight(weightGrams)
 }
 function count(won){
-  const reduced=reducedMotion.matches
+  if(!motionEnabled()||!won){
+    get('gain').textContent='+'+won+' '+word(won)
+    update()
+    return
+  }
   const startTime=performance.now()
   function draw(now){
-    const t=reduced?1:Math.min(1,(now-startTime)/610)
+    const t=motionEnabled()?Math.min(1,(now-startTime)/610):1
     const n=Math.round(won*(1-(1-t)**3))
     get('gain').textContent='+'+n+' '+word(n)
     update(run.points-won+n)
@@ -1106,71 +1296,122 @@ function count(won){
   draw(startTime)
   countTimer=setTimeout(()=>{stopCount();draw(startTime+610)},660)
 }
-get('form').onsubmit=e=>{
-  e.preventDefault()
-  if(ended||get('game').hidden||!get('result').hidden)return
-  const item=deck[run.rounds%10], won=points(weightGrams,item.grams)
-  const response={item,score:won,guess:weightGrams}
+function recordAnswer(response){
+  const {item,score:won}=response
   lastRounds.push(response)
   if(lastRounds.length>10)lastRounds.shift()
   if(!topRound||won>topRound.score)topRound=response
   run.rounds++
   run.points+=won
-  run.categories[item.group].points+=won
-  run.categories[item.group].count++
-  if(weightGrams===item.grams)run.perfect++
+  if(mode==='heavier'){
+    if(won)run.perfect++
+  }else{
+    run.categories[item.group].points+=won
+    run.categories[item.group].count++
+    if(response.guess===item.grams)run.perfect++
+  }
   if(won>=90)run.close++
   if(mode==='endless'&&won<50){
     lives--
     renderLives()
     get('lives').children[lives].classList.add('lost')
   }
-  ended=mode==='classic'?run.rounds===10:lives===0
+  ended=mode==='endless'?lives===0:run.rounds===10
   // Save at the final answer even if the player leaves before opening the summary.
   if(ended){
     record=saveGame(mode,run)
     window.gameGoal?.('game_finish',{mode,score:run.points,rounds:run.rounds})
     if(mode==='classic'&&run.points===1000)window.gameGoal?.('perfect_game',{mode})
   }
+  if(mode!=='endless')get('progress').children[run.rounds-1].style.background=palette(won)
+  get('next').textContent=ended?'Итоги игры':'Следующий раунд'
+  get('next').hidden=false
+  get('next').focus({preventScroll:true})
+  get('play').classList.toggle('perfect',won===100)
+  sound(won===100?'perfect':'answer',won)
+}
+get('form').onsubmit=e=>{
+  e.preventDefault()
+  if(ended||get('game').hidden||get('play').hidden||!get('result').hidden)return
+  const item=deck[run.rounds%10], won=points(weightGrams,item.grams)
+  recordAnswer({item,score:won,guess:weightGrams})
   reveal(true)
   showComparison(slider.valueAsNumber/Number(slider.max),Math.log10(item.grams)/6)
-  get('title').textContent=weightGrams===item.grams?'Точно!':won>=90?'Почти точно!':won>=50?'Близко!':'Мимо!'
-  get('gain').style.color=palette(won)
-  if(mode==='classic')get('progress').children[run.rounds-1].style.background=palette(won)
-  else if(won<50)get('title').textContent=lives?'Минус жизнь':'Жизни кончились'
+  get('title').textContent=won===100?'Идеально!':won>=90?'Почти точно!':won>=50?'Близко!':'Мимо!'
+  get('gain').style.color=won===100?'#ffd180':palette(won)
+  if(mode==='endless'&&won<50)get('title').textContent=lives?'Минус жизнь':'Жизни кончились'
   get('guess').textContent=format(weightGrams)
   get('actual').textContent=format(item.grams)
   get('fact').textContent=item.fact
-  get('next').textContent=ended?'Итоги игры':'Следующий раунд'
-  get('next').focus({preventScroll:true})
-  sound('answer',won)
   count(won)
   if(won>=90)celebrate(won)
 }
+const choices=[...document.querySelectorAll('.choice')]
+function showPair(){
+  get('verdict').textContent='Выберите более тяжёлый предмет'
+  choices.forEach((card,side)=>{
+    const index=run.rounds*2+side
+    const item=deck[index]
+    card.className='choice'
+    showPicture(index,card.querySelector('.illustration'))
+    const button=card.querySelector('.choiceButton')
+    button.disabled=false
+    button.textContent=item.name
+    card.querySelector(':scope > p').textContent=item.detail
+    card.querySelector('strong').textContent=''
+  })
+}
+choices.forEach((card,side)=>{
+  const button=card.querySelector('.choiceButton')
+  button.onclick=()=>{
+    if(mode!=='heavier'||ended||get('play').hidden||!get('next').hidden)return
+    const index=run.rounds*2
+    const item=deck[index+side], other=deck[index+1-side]
+    const correct=item.grams>other.grams
+    recordAnswer({item,other,score:correct?100:0})
+    const winner=correct?item:other
+    choices.forEach((option,i)=>{
+      const current=deck[index+i]
+      option.querySelector('.choiceButton').disabled=true
+      option.classList.add(current===winner?'winner':'lighter')
+      if(i===side)option.classList.add('picked')
+      option.querySelector('strong').textContent=format(current.grams)
+    })
+    update()
+    get('title').textContent=correct?'Верно!':'Не угадали!'
+    get('verdict').textContent=(correct?'+100 очков':'0 очков')+' · Разница — '+format(Math.abs(item.grams-other.grams))
+  }
+})
 get('next').onclick=()=>{
   stopConfetti()
   if(!ended){
     round()
-    get('check').focus({preventScroll:true})
+    if(mode!=='heavier')get('check').focus({preventScroll:true})
+    else get('title').focus({preventScroll:true})
     return
   }
   stopCount()
   update()
   get('game').hidden=true
+  get('duel').hidden=true
+  get('next').hidden=true
+  get('play').classList.remove('perfect')
   get('finish').hidden=false
   get('history').hidden=false
   get('lives').hidden=true
-  get('round').textContent=mode==='classic'?'Классика':'Бесконечный режим'
+  get('round').textContent=modeNames[mode]
   get('title').textContent=record?'Новый рекорд!':'Итоги игры'
   get('award').textContent=gameTitle(mode,run.points)
-  get('total').textContent=pretty(run.points)+(mode==='classic'?' из 1 000':' '+word(run.points))
-  get('message').textContent=mode==='classic'
+  get('total').textContent=pretty(run.points)+(mode==='endless'?' '+word(run.points):' из 1 000')
+  get('message').textContent=mode==='heavier'?'Верных ответов — '+run.perfect+' из 10':mode==='classic'
     ? 'Лучший раунд — '+topRound.item.name+' (+'+topRound.score+')'
     : 'Раундов — '+run.rounds+' · В среднем за ответ — '+Math.round(run.points/run.rounds)
   if(record)sound('record')
   get('recentLabel').hidden=run.rounds<=10
   get('bars').innerHTML=lastRounds.map(({score},i)=>`<div><b>${score}</b><i style="height:${Math.max(3,score*.55)}px;background:${palette(score)}"></i><small>${run.rounds-lastRounds.length+i+1}</small></div>`).join('')
-  get('history').innerHTML=lastRounds.map(({item,score,guess})=>`<div>
+  get('history').innerHTML=lastRounds.map(({item,other,score,guess})=>other?`<div>
+    <img alt="" src="${imagesFor(item.id)}"><span>Вы выбрали — ${item.name} · ${format(item.grams)}<small>${other.name} · ${format(other.grams)}</small></span>
+    <b style="color:${palette(score)}">+${score}</b></div>`:`<div>
     <img alt="" src="${imagesFor(item.id)}"><span>${item.name}<small>Ваш ответ ${format(guess)} · Вес ${format(item.grams)}</small></span>
     <b style="color:${palette(score)}">+${score}</b></div>`).join('')
   window.scrollTo(0,0)
@@ -1202,7 +1443,7 @@ const chooser=get('chooseMode')
 get('begin').onclick=()=>chooser.showModal()
 chooser.onsubmit=e=>{
   const selected=e.submitter?.value
-  if(selected!=='classic'&&selected!=='endless')return
+  if(!Object.hasOwn(modeNames,selected))return
   e.preventDefault()
   chooser.close()
   start(selected)

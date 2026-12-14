@@ -38,6 +38,7 @@ function saveGame(mode,run){
   return record
 }
 function gameTitle(mode,points){
+  if(mode==='heavier')return points===1000?'Безошибочный выбор':points>=800?'Острый глаз':points>=500?'Знаток сравнений':'Начинающий оценщик'
   const levels=mode==='classic'
     ? [[1000,'Человек-весы'],[900,'Ювелир'],[750,'Мастер глазомера'],[600,'Знаток веса'],[400,'Оценщик'],[0,'Ученик весовщика']]
     : [[3000,'Легенда весов'],[1500,'Несгибаемый'],[900,'Марафонец'],[500,'Мастер серии'],[200,'Искатель баланса'],[0,'Смелый новичок']]
@@ -51,9 +52,10 @@ function showStats(mode){
   const metrics=[
     ['Игр',data.games],['Ответов',data.rounds],
     ['Средний счёт',data.games?Math.round(data.points/data.games):'—'],
-    ['Рекорд',data.games||data.best?data.best:'—'],
-    ['Точных попаданий',data.perfect],['Ответов на 90+',data.close]
+    ['Рекорд',data.games||data.best?data.best:'—']
   ]
+  if(mode==='heavier')metrics.push(['Верных ответов',data.perfect],['Точность',data.rounds?Math.round(100*data.perfect/data.rounds)+'%':'—'])
+  else metrics.push(['Точных попаданий',data.perfect],['Ответов на 90+',data.close])
   if(mode==='endless')metrics.push(['Больше всего раундов',data.longest])
   const container=get('numbers')
   container.replaceChildren()
@@ -69,7 +71,7 @@ function showStats(mode){
   container.append(grid)
   if(!data.games){
     const hint=document.createElement('p')
-    hint.textContent=data.best?'Старый рекорд сохранён. История начнётся со следующей партии.':'Завершите игру в этом режиме, чтобы увидеть график и результаты по категориям.'
+    hint.textContent=data.best?'Старый рекорд сохранён. История начнётся со следующей партии.':'Завершите игру в этом режиме, чтобы увидеть статистику.'
     container.append(hint)
     return
   }
@@ -77,7 +79,7 @@ function showStats(mode){
   heading.textContent='Последние игры'
   const chart=document.createElement('div')
   chart.className='bars'
-  const max=mode==='classic'?1000:Math.max(1,...data.recent)
+  const max=mode==='endless'?Math.max(1,...data.recent):1000
   data.recent.forEach((value,i)=>{
     const col=document.createElement('div')
     const bar=document.createElement('i'),label=document.createElement('b'),num=document.createElement('small')
@@ -87,9 +89,11 @@ function showStats(mode){
     col.append(label,bar,num)
     chart.append(col)
   })
+  container.append(heading,chart)
+  if(mode==='heavier')return
   const title=document.createElement('h3')
   title.textContent='Средние очки за ответ'
-  container.append(heading,chart,title)
+  container.append(title)
   for(const name of groups){
     const {count,points}=data.categories[name]
     if(!count)continue
