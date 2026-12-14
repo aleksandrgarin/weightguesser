@@ -11,7 +11,9 @@ for(const item of items){
   assert.equal(png.toString('ascii',png.length-8,png.length-4),'IEND')
   embedded[item.id]='data:image/png;base64,'+png.toString('base64')
 }
+const icon='data:image/svg+xml;base64,'+fs.readFileSync('favicon.svg').toString('base64')
 const output=read('index.html')
+  .replaceAll('"favicon.svg"','"'+icon+'"')
   .replace(/<link rel="stylesheet" href="style\.css(?:\?v=\d+)?"\s*\/?\s*>/,()=>'<style>'+read('style.css')+'</style>')
   .replace('<script src="items.js">',()=>'<script>const embedded='+JSON.stringify(embedded)+'</script>\n<script src="items.js">')
   .replace(/<script src="(\w+\.js)(?:\?v=\d+)?"><\/script>/g,(_,src)=>'<script>\n'+read(src)+'\n</script>')

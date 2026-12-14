@@ -102,6 +102,7 @@ function start(selected){
   topRound=null
   get('intro').hidden=true
   get('play').hidden=false
+  get('brand').disabled=false
   get('game').hidden=false
   get('finish').hidden=true
   get('history').hidden=true
@@ -294,14 +295,17 @@ function home(){
   stopCount()
   stopConfetti()
   get('play').hidden=true
+  get('brand').disabled=true
   get('intro').hidden=false
   get('begin').focus({preventScroll:true})
   window.scrollTo(0,0)
 }
-get('menu').onclick=()=>{
+function requestMenu(){
   if(ended)return home()
   get('leave').showModal()
 }
+get('menu').onclick=requestMenu
+get('brand').onclick=requestMenu
 get('leave').onsubmit=e=>{
   if(e.submitter?.value!=='quit')return
   e.preventDefault()

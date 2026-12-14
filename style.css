@@ -1,10 +1,14 @@
 *{box-sizing:border-box}
 :root{color-scheme:dark;--green:#73e7ba;--line:#30353d;color:#f4f6fa;background:#111317;font:16px "Segoe UI",Arial,sans-serif}
 body,h1,h2,p{margin:0}
-header,.row,.tools,strong,.points,.entry{display:flex;align-items:center}
+header,.row,.tools,#brand,.points,.entry{display:flex;align-items:center}
 header,.row{justify-content:space-between}
 header{height:80px;padding:0 6%;border-bottom:1px solid var(--line)}
-strong{font-size:23px;letter-spacing:-1px;gap:9px}
+#brand{padding:0;gap:9px;font-size:23px;letter-spacing:-1px;font-weight:700;color:inherit;border-radius:6px}
+#brand img{height:auto}
+#brand:disabled{opacity:1;cursor:default}
+#brand:hover{background:transparent}
+#brand:enabled:hover{color:var(--green)}
 svg{color:var(--green)}
 .tools{gap:24px}
 .points{gap:6px;font-size:15px;font-weight:500}
@@ -58,7 +62,7 @@ dialog::backdrop{background:#0009}
 #history div{padding:9px;border-bottom:1px solid var(--line);font-size:15px;text-align:left}
 #history b{color:var(--green)}
 @media(max-height:800px){header{height:60px}main{margin-top:18px}#progress{margin-bottom:16px}#art{height:27vh;margin:4px 0}.primary{margin-top:13px;height:50px}}
-@media(max-width:550px){header{height:64px;padding:0 5%}strong{font-size:19px;gap:5px}strong svg{width:30px}.tools{gap:12px}#art{max-height:62vw}h2{font-size:22px}}
+@media(max-width:550px){header{height:64px;padding:0 5%} #brand{font-size:19px;gap:5px}#brand img{width:30px}.tools{gap:12px}#art{max-height:62vw}h2{font-size:22px}}
 
 #picture{position:absolute;width:90%;height:90%;object-fit:contain;filter:drop-shadow(0 10px 12px #0005);animation:appear .32s ease-out}
 .sound{position:relative}
@@ -109,7 +113,7 @@ dialog::backdrop{background:#0009}
  .bars b{font-size:11px}
 }
 @media(max-width:365px){
- strong{font-size:16px}
+ #brand{font-size:16px}
 
  .tools{gap:2px}
  #help,.icon{width:30px;height:30px}
