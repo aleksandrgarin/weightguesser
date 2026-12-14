@@ -4,16 +4,22 @@ const sound=(()=>{
   let context,bus,lastTick=-100,previous=35
   const volume=get('volume')
   let saved=null
-  try {saved=localStorage.getItem('wg.volume')} catch {}
+  try {
+    saved=localStorage.getItem('wg.volume')
+    previous=Number(localStorage.getItem('wg.lastVolume'))||35
+  }catch{}
   volume.value=saved??35
   function apply(){
     const n=Number(volume.value)
     if(n)previous=n
     get('level').textContent=n+'%'
-    get('mute').textContent=n?'Выключить звук':'Включить звук'
+    get('audio').setAttribute('aria-label',n?'Выключить звук':'Включить звук')
     get('waves').setAttribute('d',n?'M16 8q4 4 0 8m3-11q7 7 0 14':'M16 9l6 6m0-6-6 6')
     if(bus)bus.gain.setTargetAtTime(n/100,context.currentTime,.008)
-    try {localStorage.setItem('wg.volume',n)} catch {}
+    try{
+      localStorage.setItem('wg.volume',n)
+      localStorage.setItem('wg.lastVolume',previous)
+    }catch{}
   }
   function tone(hz,delay,duration,level,end=hz,type='sine'){
     const start=context.currentTime+delay
@@ -52,17 +58,41 @@ const sound=(()=>{
       }
     } catch { /* Audio may be unavailable in the host browser. */ }
   }
+  const group=document.querySelector('.sound')
+  const button=get('audio')
+  let timer
   function toggle(open){
+    clearTimeout(timer)
     get('mixer').hidden=!open
-    get('audio').setAttribute('aria-expanded',open)
+    button.setAttribute('aria-expanded',String(open))
   }
-  get('audio').onclick=()=>toggle(get('mixer').hidden)
+  group.onpointerenter=e=>{if(e.pointerType==='mouse')toggle(true)}
+  group.onpointerleave=e=>{
+    if(e.pointerType==='mouse' && !volume.matches(':active')){
+      timer=setTimeout(()=>toggle(false),180)
+    }
+  }
+  group.onfocusin=()=>toggle(true)
+  group.onfocusout=e=>{if(!group.contains(e.relatedTarget))toggle(false)}
+  button.onclick=()=>{
+    volume.value=+volume.value?0:previous
+    apply()
+    toggle(true)
+    play('click')
+  }
   document.addEventListener('click',e=>{
-    if(!e.target.closest('.sound'))toggle(false)
-    if(e.target.closest('button:not(#mute)'))play('click')
+    if(!group.contains(e.target))toggle(false)
+    if(e.target.closest('button:not(#audio)'))play('click')
   },true)
-  document.addEventListener('keydown',e=>{if(e.key==='Escape')toggle(false)})
-  get('mute').onclick=()=>{volume.value=+volume.value?0:previous;apply();play('click')}
+  document.addEventListener('keydown',e=>{
+    if(e.key==='Escape'&&!get('mixer').hidden){
+      if(document.activeElement===volume)button.focus()
+      toggle(false)
+    }
+  })
+  volume.onpointerup=e=>{
+    if(e.pointerType==='mouse'&&!group.contains(document.elementFromPoint(e.clientX,e.clientY)))toggle(false)
+  }
   volume.oninput=apply
   volume.onchange=()=>play('click')
   apply()

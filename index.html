@@ -3,7 +3,7 @@
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>WeightGuessr — Сколько весит?</title>
-  <link rel="stylesheet" href="style.css" />
+  <link rel="stylesheet" href="style.css?v=2" />
   <header>
     <strong
       ><svg viewBox="0 0 40 40" width="38" aria-hidden="true">
@@ -30,18 +30,16 @@
       >WeightGuessr</strong
     >
     <div class="tools">
-      <span class="best"
-        ><svg viewBox="0 0 24 24">
-          <path
-            d="M7 3h10v7a5 5 0 0 1-10 0zM7 5H3q0 7 4 7m10-7h4q0 7-4 7m-5 3v5m-4 1h8"
-          /></svg
-        ><span>Рекорд</span> <b id="best">0</b></span
-      >
+      <button id="stats" class="icon" aria-label="Личная статистика" title="Статистика" aria-haspopup="dialog">
+        <svg viewBox="0 0 24 24" aria-hidden="true">
+          <path d="M4 20v-7h4v7zm6 0V4h4v16zm6 0V9h4v11z"/>
+        </svg>
+      </button>
       <div class="sound">
         <button
           id="audio"
-          aria-label="Настроить звук"
-          title="Звук"
+          class="icon"
+          aria-label="Выключить звук"
           aria-expanded="false"
           aria-controls="mixer"
         >
@@ -55,7 +53,6 @@
             <label for="volume">Громкость</label><b id="level"></b>
           </div>
           <input id="volume" type="range" min="0" max="100" step="1" />
-          <button id="mute"></button>
         </div>
       </div>
       <button id="help" aria-label="Как играть" title="Как играть">?</button>
@@ -114,13 +111,16 @@
         />
       </div>
       <h1>Угадай вес</h1>
-      <p>10 раундов. До 100 очков за каждый ответ.</p>
-      <button id="begin" class="primary">Начать игру</button>
+      <p>Чем точнее ответ, тем больше очков.</p>
+      <div class="modes">
+        <button id="begin" class="primary">Классика <small>10 раундов</small></button>
+        <button id="endless" class="secondary">Бесконечный режим <small>3 жизни</small></button>
+      </div>
       <button id="rules">Как играть?</button>
     </section>
     <div id="play" hidden>
-      <div class="row">
-        <span id="round"></span
+      <div class="row" id="status">
+        <span id="round"></span><span id="lives" role="status" hidden></span
         ><span class="points"
           ><svg viewBox="0 0 24 24">
             <path
@@ -200,19 +200,22 @@
         </form>
       </section>
       <section id="finish" hidden>
+        <div id="award"></div>
         <div id="total"></div>
         <p id="message"></p>
-        <div id="bars"></div>
+        <p id="recentLabel" hidden>Последние 10 ответов</p>
+        <div id="bars" class="bars"></div>
         <button class="primary" id="again">Сыграть ещё</button>
-        <div id="history"></div>
       </section>
+      <button id="menu">В главное меню</button>
+      <div id="history" hidden></div>
     </div>
   </main>
   <canvas id="confetti" hidden aria-hidden="true"></canvas>
-  <dialog>
+  <dialog id="instructions">
     <h2>Как играть</h2>
     <p>
-      Угадайте вес 10 предметов. Передвигайте ползунок или нажимайте − и +.
+      В классике нужно угадать вес 10 предметов. Максимум за игру — 1 000 очков. Передвигайте ползунок или нажимайте − и +.
       Чтобы ввести точный вес, нажмите на число с карандашом. Диапазон — от 1 г
       до 1 т.
     </p>
@@ -221,14 +224,41 @@
       сторону, получите 50, втрое — 33.
     </p>
     <p>
+      В бесконечном режиме у вас три жизни. Ответ ниже 50 очков отнимает одну жизнь.
+      Игра заканчивается, когда жизней не осталось.
+    </p>
+    <p>
+      Звание зависит от суммы очков за одну игру. В статистику попадают только завершённые партии.
+    </p>
+    <p>
       Для продуктов и животных используем примеры из таблиц, для спорта —
-      ориентир в пределах нормы. Значения округлены. Картинки условные. Максимум
-      за игру — 1 000 очков.
+      ориентир в пределах нормы. Значения округлены. Картинки условные.
     </p>
     <form method="dialog"><button class="primary">Понятно</button></form>
   </dialog>
+  <dialog id="leave" aria-labelledby="leaveTitle">
+    <h2 id="leaveTitle">Выйти из игры?</h2>
+    <p>Эта партия не попадёт в статистику.</p>
+    <form method="dialog">
+      <button class="primary" value="stay" autofocus>Продолжить</button>
+      <button class="secondary" value="quit">Выйти в меню</button>
+    </form>
+  </dialog>
+  <dialog id="statistics" aria-labelledby="statsTitle">
+    <div class="row">
+      <h2 id="statsTitle">Моя статистика</h2>
+      <form method="dialog"><button class="close" aria-label="Закрыть">×</button></form>
+    </div>
+    <div class="modeTabs" role="group" aria-label="Режим игры">
+      <button data-mode="classic">Классика</button>
+      <button data-mode="endless">Бесконечный</button>
+    </div>
+    <div id="numbers" aria-live="polite"></div>
+    <p id="storageNote">Сохраняется в этом браузере.</p>
+  </dialog>
   <script src="items.js"></script>
-  <script src="sound.js"></script>
+  <script src="sound.js?v=2"></script>
   <script src="effects.js"></script>
-  <script src="game.js"></script>
+  <script src="stats.js?v=2"></script>
+  <script src="game.js?v=2"></script>
 </html>

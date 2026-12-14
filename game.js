@@ -46,9 +46,7 @@ function format(g){
 }
 const points = (a,b) => Math.round(100*Math.min(a,b)/Math.max(a,b))
 const word = n => n%100>=11 && n%100<=14 ? 'очков' : n%10===1 ? 'очко' : [2,3,4].includes(n%10) ? 'очка' : 'очков'
-let deck, scores, total, weightGrams, best=0
-try {best=Number(localStorage.weightBest)||0} catch {}
-get('best').textContent=best
+let deck, run, mode, lives, weightGrams, ended, record, lastRounds, topRound
 function shuffle(list){
   for(let i=list.length-1;i>0;i--){
     const j=Math.floor(Math.random()*(i+1))
@@ -58,7 +56,7 @@ function shuffle(list){
 }
 const palette=score=>score>=90?'#73e7ba':score>=50?'#ffd180':'#ff938f'
 const byId=new Map(items.map(item=>[item.id,item]))
-let queue=[],recent=[],attempts=[],countFrame,countTimer
+let queue=[],recent=[],endlessQueue=[],countFrame,countTimer
 try{
   const state=JSON.parse(localStorage.getItem('wg.rotation'))
   if(state && [...state.queue,...state.recent].every(id=>byId.has(id))){
@@ -81,24 +79,39 @@ function makeQueue(){
   if(first>0)[games[0],games[first]]=[games[first],games[0]]
   return games.flatMap(game=>shuffle(game))
 }
-function start(){
-  get('intro').hidden=true
-  get('play').hidden=false
-  if(queue.length<10)queue=makeQueue()
-  recent=queue.splice(0,10)
+function loadBatch(){
+  // A new endless run gets its own full pool, independent of classic progress.
+  if(mode==='endless'){
+    if(run.rounds===0||!endlessQueue.length)endlessQueue=makeQueue()
+    recent=endlessQueue.splice(0,10)
+  }else{
+    if(queue.length<10)queue=makeQueue()
+    recent=queue.splice(0,10)
+  }
   deck=recent.map(id=>byId.get(id))
   roundImages=deck.map((item,i)=>loadPicture(item,i===0?'high':'low'))
   try{localStorage.setItem('wg.rotation',JSON.stringify({queue,recent}))}catch{}
-  attempts=[]
-  scores=[]
-  total=0
-  get('title').textContent='Сколько весит?'
+}
+function start(selected){
+  mode=selected
+  lives=3
+  ended=false
+  record=false
+  run=emptyStats()
+  lastRounds=[]
+  topRound=null
+  get('intro').hidden=true
+  get('play').hidden=false
   get('game').hidden=false
   get('finish').hidden=true
+  get('history').hidden=true
+  get('history').replaceChildren()
+  get('lives').hidden=mode!=='endless'
+  get('progress').classList.toggle('endless',mode==='endless')
   round()
   window.scrollTo(0,0)
 }
-function update(value=total){
+function update(value=run.points){
   get('score').textContent=value
   get('word').textContent=word(value)
 }
@@ -111,14 +124,26 @@ function reveal(answered){
   for(const id of ['fact','result','comparison','next'])get(id).hidden=!answered
   slider.disabled=answered
 }
+function renderLives(){
+  const hearts=get('lives')
+  hearts.setAttribute('aria-label','Осталось жизней: '+lives+' из 3')
+  hearts.innerHTML=[0,1,2].map(n=>`<svg aria-hidden="true" viewBox="0 0 24 24" class="${n<lives?'full':''}"><path d="M12 21 3 12C-3 5 6-1 12 6 18-1 27 5 21 12Z"/></svg>`).join('')
+}
 function round(){
   get('title').textContent='Сколько весит?'
   stopCount()
   update()
-  const item=deck[scores.length]
-  get('round').textContent='Раунд '+(scores.length+1)+' из 10'
-  get('progress').innerHTML=deck.map((_,i)=>i<scores.length?'<i style="background:'+palette(scores[i])+'"></i>':i===scores.length?'<i class="on"></i>':'<i></i>').join('')
-  showPicture(scores.length)
+  const index=run.rounds%10
+  if(index===0)loadBatch()
+  const item=deck[index]
+  get('round').textContent='Раунд '+(run.rounds+1)+(mode==='classic'?' из 10':'')
+  if(mode==='classic'){
+    get('progress').innerHTML=deck.map((_,i)=>i<index?'<i style="background:'+palette(lastRounds[i].score)+'"></i>':i===index?'<i class="on"></i>':'<i></i>').join('')
+  }else{
+    get('progress').replaceChildren()
+    renderLives()
+  }
+  showPicture(index)
   get('name').textContent=item.name
   get('detail').textContent=item.detail
   reveal(false)
@@ -194,7 +219,7 @@ function count(won){
     const t=reduced?1:Math.min(1,(now-startTime)/610)
     const n=Math.round(won*(1-(1-t)**3))
     get('gain').textContent='+'+n+' '+word(n)
-    update(total-won+n)
+    update(run.points-won+n)
     if(t<1)countFrame=requestAnimationFrame(draw)
   }
   draw(startTime)
@@ -202,20 +227,36 @@ function count(won){
 }
 get('form').onsubmit=e=>{
   e.preventDefault()
-  if(!get('result').hidden)return
-  const item=deck[scores.length], won=points(weightGrams,item.grams)
-  attempts.push(weightGrams)
-  scores.push(won)
-  total+=won
+  if(ended||get('game').hidden||!get('result').hidden)return
+  const item=deck[run.rounds%10], won=points(weightGrams,item.grams)
+  const response={item,score:won,guess:weightGrams}
+  lastRounds.push(response)
+  if(lastRounds.length>10)lastRounds.shift()
+  if(!topRound||won>topRound.score)topRound=response
+  run.rounds++
+  run.points+=won
+  run.categories[item.group].points+=won
+  run.categories[item.group].count++
+  if(weightGrams===item.grams)run.perfect++
+  if(won>=90)run.close++
+  if(mode==='endless'&&won<50){
+    lives--
+    renderLives()
+    get('lives').children[lives].classList.add('lost')
+  }
+  ended=mode==='classic'?run.rounds===10:lives===0
+  // Save at the final answer even if the player leaves before opening the summary.
+  if(ended)record=saveGame(mode,run)
   reveal(true)
   showComparison(slider.valueAsNumber/Number(slider.max),Math.log10(item.grams)/6)
   get('title').textContent=weightGrams===item.grams?'Точно!':won>=90?'Почти точно!':won>=50?'Близко!':'Мимо!'
   get('gain').style.color=palette(won)
-  get('progress').children[scores.length-1].style.background=palette(won)
+  if(mode==='classic')get('progress').children[run.rounds-1].style.background=palette(won)
+  else if(won<50)get('title').textContent=lives?'Минус жизнь':'Жизни кончились'
   get('guess').textContent=format(weightGrams)
   get('actual').textContent=format(item.grams)
   get('fact').textContent=item.fact
-  get('next').textContent=scores.length===10?'Итоги игры':'Следующий раунд'
+  get('next').textContent=ended?'Итоги игры':'Следующий раунд'
   get('next').focus({preventScroll:true})
   sound('answer',won)
   count(won)
@@ -223,7 +264,7 @@ get('form').onsubmit=e=>{
 }
 get('next').onclick=()=>{
   stopConfetti()
-  if(scores.length<10){
+  if(!ended){
     round()
     get('check').focus({preventScroll:true})
     return
@@ -232,24 +273,41 @@ get('next').onclick=()=>{
   update()
   get('game').hidden=true
   get('finish').hidden=false
-  get('round').textContent='10 из 10'
-  get('title').textContent=total>best?'Новый рекорд!':'Итоги игры'
-  get('total').textContent=total+' из 1 000'
-  const high=Math.max(...scores)
-  get('message').textContent=high?'Лучший раунд — '+deck[scores.indexOf(high)].name+' (+'+high+')':'Попробуйте ещё раз!'
-  if(total>best)sound('record')
-  best=Math.max(best,total)
-  get('best').textContent=best
-  try {localStorage.weightBest=best} catch {}
-  get('bars').innerHTML=scores.map((n,i)=>'<div><b>'+n+'</b><i style="height:'+Math.max(3,n*.55)+'px;background:'+palette(n)+'"></i><small>'+(i+1)+'</small></div>').join('')
-  get('history').innerHTML=deck.map((item,i)=>`<div>
-    <img alt="" src="${imagesFor(item.id)}"><span>${item.name}<small>Ваш ответ ${format(attempts[i])} · Вес ${format(item.grams)}</small></span>
-    <b style="color:${palette(scores[i])}">+${scores[i]}</b></div>`).join('')
+  get('history').hidden=false
+  get('lives').hidden=true
+  get('round').textContent=mode==='classic'?'Классика':'Бесконечный режим'
+  get('title').textContent=record?'Новый рекорд!':'Итоги игры'
+  get('award').textContent=gameTitle(mode,run.points)
+  get('total').textContent=pretty(run.points)+(mode==='classic'?' из 1 000':' '+word(run.points))
+  get('message').textContent=mode==='classic'
+    ? 'Лучший раунд — '+topRound.item.name+' (+'+topRound.score+')'
+    : 'Раундов — '+run.rounds+' · В среднем за ответ — '+Math.round(run.points/run.rounds)
+  if(record)sound('record')
+  get('recentLabel').hidden=run.rounds<=10
+  get('bars').innerHTML=lastRounds.map(({score},i)=>`<div><b>${score}</b><i style="height:${Math.max(3,score*.55)}px;background:${palette(score)}"></i><small>${run.rounds-lastRounds.length+i+1}</small></div>`).join('')
+  get('history').innerHTML=lastRounds.map(({item,score,guess})=>`<div>
+    <img alt="" src="${imagesFor(item.id)}"><span>${item.name}<small>Ваш ответ ${format(guess)} · Вес ${format(item.grams)}</small></span>
+    <b style="color:${palette(score)}">+${score}</b></div>`).join('')
   window.scrollTo(0,0)
 }
-get('again').onclick=()=>start()
-get('help').onclick=()=>document.querySelector('dialog').showModal()
-get('begin').onclick=start
+function home(){
+  stopCount()
+  stopConfetti()
+  get('play').hidden=true
+  get('intro').hidden=false
+  get(mode==='classic'?'begin':'endless').focus({preventScroll:true})
+  window.scrollTo(0,0)
+}
+get('menu').onclick=()=>{
+  if(ended)return home()
+  get('leave').returnValue='stay'
+  get('leave').showModal()
+}
+get('leave').onclose=()=>{if(get('leave').returnValue==='quit')home()}
+get('again').onclick=()=>start(mode)
+get('help').onclick=()=>get('instructions').showModal()
+get('begin').onclick=()=>start('classic')
+get('endless').onclick=()=>start('endless')
 get('rules').onclick=get('help').onclick
 get('heroBall').src=imagesFor('basketball')
 get('heroPad').src=imagesFor('video_game')

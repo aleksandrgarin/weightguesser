@@ -12,9 +12,9 @@ for(const item of items){
   embedded[item.id]='data:image/png;base64,'+png.toString('base64')
 }
 const output=read('index.html')
-  .replace(/<link rel="stylesheet" href="style\.css"\s*\/?\s*>/,()=>'<style>'+read('style.css')+'</style>')
+  .replace(/<link rel="stylesheet" href="style\.css(?:\?v=\d+)?"\s*\/?\s*>/,()=>'<style>'+read('style.css')+'</style>')
   .replace('<script src="items.js">',()=>'<script>const embedded='+JSON.stringify(embedded)+'</script>\n<script src="items.js">')
-  .replace(/<script src="(\w+\.js)"><\/script>/g,(_,src)=>'<script>\n'+read(src)+'\n</script>')
+  .replace(/<script src="(\w+\.js)(?:\?v=\d+)?"><\/script>/g,(_,src)=>'<script>\n'+read(src)+'\n</script>')
   .replace('</html>',()=>'<!-- Microsoft Fluent Emoji\n'+read('data/LICENSE.txt')+'\n-->\n</html>')
 assert(output.includes('<style>') && !output.includes('<script src='),'Offline assets missing')
 fs.writeFileSync('WeightGuessr.html',output)
