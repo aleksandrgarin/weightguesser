@@ -4,7 +4,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>WeightGuesser — Сколько весит?</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg" />
-  <link rel="stylesheet" href="style.css?v=6" />
+  <link rel="stylesheet" href="style.css?v=7" />
   <!-- Yandex.Metrika counter -->
   <script>
     (() => {
@@ -47,6 +47,10 @@
         </svg>
         Гость
       </span>
+      <button id="account" type="button" aria-haspopup="dialog" aria-controls="profile" hidden>
+        <img id="userPic" width="32" height="32" alt="" hidden />
+        <span id="userLabel">Войти</span>
+      </button>
       <button id="motion" class="icon" aria-label="Анимации" aria-pressed="true">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M10 4 Q11 12 18 13 Q11 14 10 22 Q9 14 2 13 Q9 12 10 4Z M19 2V8 M16 5H22"/>
@@ -276,7 +280,7 @@
       Верный выбор приносит 100 очков, ошибка — 0.
     </p>
     <p>
-      Звание зависит от суммы очков за одну игру. В гостевом режиме история партий не сохраняется.
+      Звание зависит от суммы очков за одну игру. История партий пока не сохраняется.
     </p>
     <form method="dialog"><button class="primary">Понятно</button></form>
   </dialog>
@@ -287,8 +291,44 @@
       <button class="secondary" value="quit">Перейти в меню</button>
     </form>
   </dialog>
+  <dialog id="profile" aria-labelledby="profileTitle" class="ym-hide-content">
+    <div class="row">
+      <h2 id="profileTitle">Вход в игру</h2>
+      <button type="button" id="closeProfile" aria-label="Закрыть">×</button>
+    </div>
+    <section id="loginPanel">
+      <p>Войдите, чтобы сохранить никнейм и аватар на всех устройствах. Играть можно и без аккаунта.</p>
+      <button type="button" id="googleLogin" disabled>
+        <img src="images/google.svg" width="20" height="20" alt="" />
+        Войти через Google
+      </button>
+      <button type="button" class="back" id="stayGuest">Продолжить как гость</button>
+    </section>
+    <form id="profileEditor" hidden>
+      <fieldset id="profileFields">
+        <div class="portrait">
+          <img id="avatarPreview" width="96" height="96" alt="Ваш аватар" />
+          <div>
+            <button type="button" id="uploadPhoto">Выбрать фото</button>
+            <small>JPG, PNG или WebP до 8 МБ</small>
+            <input id="photoFile" type="file" accept="image/jpeg,image/png,image/webp" hidden />
+          </div>
+        </div>
+        <div id="presets" role="group" aria-label="Готовые аватары"></div>
+        <label for="nickname">Никнейм</label>
+        <input id="nickname" autocomplete="nickname" class="ym-disable-keys" spellcheck="false"
+          placeholder="Придумайте никнейм" maxlength="20" required aria-describedby="nameHint" />
+        <small id="nameHint">От 2 до 20 символов. Русские и английские буквы, цифры, пробел, дефис и подчёркивание.</small>
+        <button class="primary" type="submit" id="saveProfile">Сохранить</button>
+      </fieldset>
+    </form>
+    <p id="accountStatus" role="status" hidden></p>
+    <button type="button" class="secondary" id="retryProfile" hidden>Повторить</button>
+    <button type="button" class="back" id="logout" hidden>Выйти из аккаунта</button>
+  </dialog>
   <script src="items.js"></script>
   <script src="sound.js?v=4"></script>
   <script src="effects.js?v=2"></script>
   <script src="game.js?v=7"></script>
+  <script src="account.js?v=1"></script>
 </html>

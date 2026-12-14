@@ -1,0 +1,22 @@
+rules_version = '2';
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /profiles/{uid} {
+      function owner() {
+        return request.auth != null && request.auth.uid == uid
+          && request.auth.token.firebase.sign_in_provider == 'google.com';
+      }
+      function valid(data) {
+        return data.keys().hasOnly(['nickname', 'avatar'])
+          && data.nickname is string
+          && data.nickname.matches('[A-Za-zА-Яа-яЁё0-9 _-]{2,20}')
+          && data.nickname.matches('.*[A-Za-zА-Яа-яЁё0-9].*')
+          && data.avatar is string && data.avatar.size() <= 90000
+          && (data.avatar in ['fox','cat','sloth','hamster','tiger','rabbit','hedgehog','dolphin','monkey','lion']
+              || data.avatar.matches('data:image/jpeg;base64,[A-Za-z0-9+/]+=*'));
+      }
+      allow get: if owner();
+      allow create, update: if owner() && valid(request.resource.data);
+    }
+  }
+}

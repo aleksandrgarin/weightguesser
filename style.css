@@ -283,3 +283,48 @@ main:has(#intro:not([hidden])){margin:0 auto;min-height:calc(100svh - 80px);disp
   #brand img{width:25px}
   .choiceButton{font-size:14px}
 }
+
+/* Account controls stay separate from the game so signing in never resets a round. */
+#account{display:flex;align-items:center;gap:8px;max-width:180px;padding:4px 10px 4px 5px;border-radius:22px;font-size:15px}
+#account:has(img[hidden]){padding:8px 14px;background:#1a302b;color:var(--green)}
+#account:has(img[hidden]):hover{background:#234339}
+#userLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#userPic,#avatarPreview,#presets button{border-radius:50%;background:#151a20}
+#userPic{flex:none}
+img.preset{object-fit:contain}
+#userPic.preset{padding:3px}
+#profile{width:min(410px,94%);max-width:94%;padding:24px 24px 12px;max-height:92svh}
+#closeProfile{font-size:26px;line-height:32px;width:32px;border-radius:50%;color:#c3ccd5}
+#loginPanel p{margin:14px 0 20px}
+#profile .back{display:block;margin:4px auto 0}
+#profileFields{border:0;padding:0;margin:0;min-width:0}
+.portrait{display:flex;gap:18px;align-items:center;margin:20px auto}
+#avatarPreview{flex:none;width:86px;height:86px}
+#avatarPreview.preset{padding:9px}
+#profile small{display:block;color:#aab4c3;line-height:1.35;margin-top:7px;font-size:13px}
+#googleLogin,#uploadPhoto{border-radius:22px;font-weight:600;min-height:42px}
+#googleLogin{width:100%;display:flex;align-items:center;justify-content:center;gap:12px;background:#fff;color:#1f1f1f;font:500 15px Roboto,Arial,sans-serif}
+#googleLogin:hover{background:#e8eff9}
+#uploadPhoto{font-size:14px;padding:0 16px;background:#2c403d;color:var(--green)}
+#uploadPhoto:hover{background:#385450}
+#presets{display:grid;grid-template-columns:repeat(5,1fr);gap:10px;margin-bottom:20px}
+#presets button{padding:10%;aspect-ratio:1;border:2px solid transparent;min-width:0}
+#presets img{width:100%;display:block;aspect-ratio:1;object-fit:contain}
+#presets button:hover{background:#363e48}
+#presets button[aria-pressed=true]{border-color:var(--green);background:#19352f}
+#profile label{font-size:14px;font-weight:600}
+#nickname{display:block;width:100%;margin-top:7px;border-radius:12px;padding:12px 14px;background:#14181d;border:1px solid #404954}
+#profile :disabled{opacity:.6;cursor:default}
+#accountStatus{font-size:14px;text-align:center;margin:12px 0;overflow-wrap:anywhere}
+#accountStatus.error{color:#ffaaa6}
+@media(max-width:650px){
+  #account:not(:has(img[hidden])) #userLabel{display:none}
+  #account,#account:has(img[hidden]){padding:6px 8px;font-size:13px}
+}
+@media(max-width:400px){
+  #account,#account:has(img[hidden]){padding:5px;font-size:12px}
+  #profile{padding:18px 16px 8px}
+  #presets{gap:6px}
+  .portrait{gap:12px}
+  #avatarPreview{width:72px;height:72px}
+}
