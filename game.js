@@ -46,7 +46,14 @@ function format(g){
 }
 const points = (a,b) => Math.round(100*Math.min(a,b)/Math.max(a,b))
 const word = n => n%100>=11 && n%100<=14 ? 'очков' : n%10===1 ? 'очко' : [2,3,4].includes(n%10) ? 'очка' : 'очков'
-let deck, run, mode, lives, weightGrams, ended, record, lastRounds, topRound
+let deck, run, mode, lives, weightGrams, ended, lastRounds, topRound
+function gameTitle(mode,points){
+  if(mode==='heavier')return points===1000?'Безошибочный выбор':points>=800?'Острый глаз':points>=500?'Знаток сравнений':'Начинающий оценщик'
+  const levels=mode==='classic'
+    ? [[1000,'Человек-весы'],[900,'Ювелир'],[750,'Мастер глазомера'],[600,'Знаток веса'],[400,'Оценщик'],[0,'Ученик весовщика']]
+    : [[3000,'Легенда весов'],[1500,'Несгибаемый'],[900,'Марафонец'],[500,'Мастер серии'],[200,'Искатель баланса'],[0,'Смелый новичок']]
+  return levels.find(([threshold])=>points>=threshold)[1]
+}
 function shuffle(list){
   for(let i=list.length-1;i>0;i--){
     const j=Math.floor(Math.random()*(i+1))
@@ -56,27 +63,20 @@ function shuffle(list){
 }
 const palette=score=>score>=90?'#73e7ba':score>=50?'#ffd180':'#ff938f'
 const modeNames={classic:'Классика',endless:'Бесконечный режим',heavier:'Что тяжелее?'}
-const byId=new Map(items.map(item=>[item.id,item]))
+// Keep the item rotation only while this page is open.
 let queue=[],recent=[],endlessQueue=[],countFrame,countTimer
-try{
-  const state=JSON.parse(localStorage.getItem('wg.rotation'))
-  if(state && [...state.queue,...state.recent].every(id=>byId.has(id))){
-    queue=state.queue
-    recent=state.recent
-  }
-}catch{}
 
 // Spread each category evenly over ten games. Avoid the last game at the cycle boundary.
 function makeQueue(){
   const games=Array.from({length:10},()=>[])
   let cursor=0
   for(const category of new Set(items.map(item=>item.group))){
-    const ids=shuffle(items.filter(item=>item.group===category).map(item=>item.id))
-    const late=ids.filter(id=>recent.includes(id))
-    const ordered=ids.filter(id=>!recent.includes(id)).concat(late)
-    for(const id of ordered)games[cursor++%games.length].push(id)
+    const group=shuffle(items.filter(item=>item.group===category))
+    const late=group.filter(item=>recent.includes(item))
+    const ordered=group.filter(item=>!recent.includes(item)).concat(late)
+    for(const item of ordered)games[cursor++%games.length].push(item)
   }
-  const first=games.findIndex(game=>game.every(id=>!recent.includes(id)))
+  const first=games.findIndex(game=>game.every(item=>!recent.includes(item)))
   if(first>0)[games[0],games[first]]=[games[first],games[0]]
   return games.flatMap(game=>shuffle(game))
 }
@@ -115,16 +115,14 @@ function loadBatch(){
     if(queue.length<10)queue=makeQueue()
     recent=queue.splice(0,10)
   }
-  deck=recent.map(id=>byId.get(id))
+  deck=recent
   roundImages=deck.map((item,i)=>loadPicture(item,i===0?'high':'low'))
-  try{localStorage.setItem('wg.rotation',JSON.stringify({queue,recent}))}catch{}
 }
 function start(selected,replay=false){
   mode=selected
   lives=3
   ended=false
-  record=false
-  run=emptyStats()
+  run={rounds:0,points:0,correct:0}
   lastRounds=[]
   topRound=null
   get('intro').hidden=true
@@ -265,29 +263,21 @@ function count(won){
   countTimer=setTimeout(()=>{stopCount();draw(startTime+610)},660)
 }
 function recordAnswer(response){
-  const {item,score:won}=response
+  const {score:won}=response
   lastRounds.push(response)
   if(lastRounds.length>10)lastRounds.shift()
   if(!topRound||won>topRound.score)topRound=response
   run.rounds++
   run.points+=won
-  if(mode==='heavier'){
-    if(won)run.perfect++
-  }else{
-    run.categories[item.group].points+=won
-    run.categories[item.group].count++
-    if(response.guess===item.grams)run.perfect++
-  }
-  if(won>=90)run.close++
+  if(mode==='heavier'&&won)run.correct++
   if(mode==='endless'&&won<50){
     lives--
     renderLives()
     get('lives').children[lives].classList.add('lost')
   }
   ended=mode==='endless'?lives===0:run.rounds===10
-  // Save at the final answer even if the player leaves before opening the summary.
+  // Count completion even if the player skips the summary.
   if(ended){
-    record=saveGame(mode,run)
     window.gameGoal?.('game_finish',{mode,score:run.points,rounds:run.rounds})
     if(mode==='classic'&&run.points===1000)window.gameGoal?.('perfect_game',{mode})
   }
@@ -368,13 +358,12 @@ get('next').onclick=()=>{
   get('history').hidden=false
   get('lives').hidden=true
   get('round').textContent=modeNames[mode]
-  get('title').textContent=record?'Новый рекорд!':'Итоги игры'
+  get('title').textContent='Итоги игры'
   get('award').textContent=gameTitle(mode,run.points)
-  get('total').textContent=pretty(run.points)+(mode==='endless'?' '+word(run.points):' из 1 000')
-  get('message').textContent=mode==='heavier'?'Верных ответов — '+run.perfect+' из 10':mode==='classic'
+  get('total').textContent=run.points.toLocaleString('ru-RU')+(mode==='endless'?' '+word(run.points):' из 1 000')
+  get('message').textContent=mode==='heavier'?'Верных ответов — '+run.correct+' из 10':mode==='classic'
     ? 'Лучший раунд — '+topRound.item.name+' (+'+topRound.score+')'
     : 'Раундов — '+run.rounds+' · В среднем за ответ — '+Math.round(run.points/run.rounds)
-  if(record)sound('record')
   get('recentLabel').hidden=run.rounds<=10
   get('bars').innerHTML=lastRounds.map(({score},i)=>`<div><b>${score}</b><i style="height:${Math.max(3,score*.55)}px;background:${palette(score)}"></i><small>${run.rounds-lastRounds.length+i+1}</small></div>`).join('')
   get('history').innerHTML=lastRounds.map(({item,other,score,guess})=>other?`<div>

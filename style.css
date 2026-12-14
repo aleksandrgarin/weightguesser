@@ -10,7 +10,8 @@ header{height:80px;padding:0 6%;border-bottom:1px solid var(--line)}
 #brand:hover{background:transparent}
 #brand:enabled:hover{color:var(--green)}
 svg{color:var(--green)}
-.tools{gap:24px}
+.guest{display:flex;align-items:center;gap:6px;color:#b5bcc6;font-size:15px;font-weight:500}
+.guest svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.75;stroke-linecap:round;color:inherit}
 .points{gap:6px;font-size:15px;font-weight:500}
 .points svg{width:20px;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linejoin:round;stroke-linecap:round}
 .points,.points svg{color:var(--green)}
@@ -206,23 +207,6 @@ main:has(#intro:not([hidden])){margin:0 auto;min-height:calc(100svh - 80px);disp
 #recentLabel{font-size:14px;margin-top:18px}
 .bars div{max-width:54px}
 .bars{justify-content:center}
-#statistics{width:min(460px,94%);max-width:100%;padding:24px;max-height:90svh}
-.close{font-size:26px;line-height:32px;width:34px;color:#aab4c3;border-radius:50%}
-.modeTabs{display:flex;background:#14171c;padding:4px;border-radius:13px;margin:20px 0}
-.modeTabs button{flex:1;padding:10px 0;font-size:14px;border-radius:10px;color:#aab4c3}
-.modeTabs [aria-pressed=true]{background:#354a45;color:var(--green)}
-#numbers dl{display:grid;grid-template-columns:repeat(2,1fr);gap:14px 8px;margin:0}
-#numbers dl div:last-child:nth-child(odd){grid-column:span 2}
-#numbers dt,#storageNote{font-size:13px;color:#aab4c3}
-#numbers dd{margin:4px 0 0;font-weight:650;font-size:23px}
-#numbers h3{margin:20px 0 12px;border-top:1px solid #383e48;padding-top:16px;font-size:15px}
-#numbers .bars{height:auto;justify-content:start;gap:6px;overflow-x:auto;margin:8px 0 0}
-#numbers .bars b{font-size:12px}
-#numbers .bars i{background:var(--green)}
-#numbers .bars div{text-align:center}
-.category{display:grid;align-items:center;grid-template-columns:86px 1fr 30px;gap:12px;font-size:14px;margin-top:9px}
-.category progress{width:100%;height:10px;accent-color:var(--green)}
-#storageNote{margin:20px 0 0}
 @media(max-height:820px){
   .hero{width:min(100%,51vh)}
   main:has(#intro:not([hidden])){padding:16px 0 4vh}
@@ -232,9 +216,7 @@ main:has(#intro:not([hidden])){margin:0 auto;min-height:calc(100svh - 80px);disp
 @media(max-height:600px){.hero{width:37vh}}
 @media(max-width:550px){
   .tools{gap:6px}
-  #statistics{padding:18px}
-  #numbers .bars{gap:4px}
-  #numbers .bars b{font-size:11px}
+  .guest{font-size:13px;margin-right:4px}
   .modes button{font-size:16px;padding:0 16px}
   .modes small{font-size:13px}
   #lives{gap:3px}
@@ -293,7 +275,7 @@ main:has(#intro:not([hidden])){margin:0 auto;min-height:calc(100svh - 80px);disp
   .choice{padding:12px 8px;grid-template-rows:clamp(95px,30vw,140px) 1fr auto auto}
   .choice>p{font-size:13px;min-height:5.2em}
   .choice strong{font-size:18px}
-  .modeTabs button{font-size:12px}
+  .guest svg{display:none}
   #verdict{font-size:14px}
 }
 @media(max-width:350px){

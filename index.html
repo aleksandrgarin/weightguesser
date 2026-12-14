@@ -4,7 +4,7 @@
   <meta name="viewport" content="width=device-width,initial-scale=1" />
   <title>WeightGuesser — Сколько весит?</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg" />
-  <link rel="stylesheet" href="style.css?v=5" />
+  <link rel="stylesheet" href="style.css?v=6" />
   <!-- Yandex.Metrika counter -->
   <script>
     (() => {
@@ -40,11 +40,13 @@
       <span>WeightGuesser</span>
     </button>
     <div class="tools">
-      <button id="stats" class="icon" aria-label="Личная статистика" title="Статистика" aria-haspopup="dialog">
+      <span class="guest">
         <svg viewBox="0 0 24 24" aria-hidden="true">
-          <path d="M4 20v-7h4v7zm6 0V4h4v16zm6 0V9h4v11z"/>
+          <circle cx="12" cy="8" r="4"/>
+          <path d="M4 21a8 7 0 0 1 16 0"/>
         </svg>
-      </button>
+        Гость
+      </span>
       <button id="motion" class="icon" aria-label="Анимации" aria-pressed="true">
         <svg viewBox="0 0 24 24" aria-hidden="true">
           <path d="M10 4 Q11 12 18 13 Q11 14 10 22 Q9 14 2 13 Q9 12 10 4Z M19 2V8 M16 5H22"/>
@@ -274,7 +276,7 @@
       Верный выбор приносит 100 очков, ошибка — 0.
     </p>
     <p>
-      Звание зависит от суммы очков за одну игру. В статистику попадают только завершённые партии.
+      Звание зависит от суммы очков за одну игру. В гостевом режиме история партий не сохраняется.
     </p>
     <form method="dialog"><button class="primary">Понятно</button></form>
   </dialog>
@@ -285,22 +287,8 @@
       <button class="secondary" value="quit">Перейти в меню</button>
     </form>
   </dialog>
-  <dialog id="statistics" aria-labelledby="statsTitle">
-    <div class="row">
-      <h2 id="statsTitle">Моя статистика</h2>
-      <form method="dialog"><button class="close" aria-label="Закрыть">×</button></form>
-    </div>
-    <div class="modeTabs" role="group" aria-label="Режим игры">
-      <button data-mode="classic">Классика</button>
-      <button data-mode="endless">Бесконечный</button>
-      <button data-mode="heavier">Что тяжелее?</button>
-    </div>
-    <div id="numbers" aria-live="polite"></div>
-    <p id="storageNote" role="status" hidden></p>
-  </dialog>
   <script src="items.js"></script>
-  <script src="sound.js?v=3"></script>
+  <script src="sound.js?v=4"></script>
   <script src="effects.js?v=2"></script>
-  <script src="stats.js?v=4"></script>
-  <script src="game.js?v=6"></script>
+  <script src="game.js?v=7"></script>
 </html>

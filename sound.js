@@ -58,8 +58,6 @@ const sound=(()=>{
         tone(310,0,.22,.11,760)
         const notes=score>=90?[523,659,784,1047]:score>=50?[440,554]:[330,247,165]
         notes.forEach((f,i)=>tone(f,.18+i*.072,.35,.15,score<50?f*.83:f))
-      }else if(action==='record'){
-        ;[392,523,659,784,1047,1319].forEach((f,i)=>tone(f,i*.095,.55,.13,f,'triangle'))
       }
     } catch { /* Audio may be unavailable in the host browser. */ }
   }
