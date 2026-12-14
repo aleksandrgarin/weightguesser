@@ -969,7 +969,7 @@ function loadBatch(){
   roundImages=deck.map((item,i)=>loadPicture(item,i===0?'high':'low'))
   try{localStorage.setItem('wg.rotation',JSON.stringify({queue,recent}))}catch{}
 }
-function start(selected){
+function start(selected,replay=false){
   mode=selected
   lives=3
   ended=false
@@ -988,6 +988,9 @@ function start(selected){
   get('progress').classList.toggle('endless',mode==='endless')
   round()
   window.scrollTo(0,0)
+  window.gameGoal?.('game_start',{mode})
+  window.gameGoal?.(mode==='classic'?'classic_start':'endless_start',{mode})
+  if(replay)window.gameGoal?.('game_replay',{mode})
 }
 function update(value=run.points){
   get('score').textContent=value
@@ -1124,7 +1127,11 @@ get('form').onsubmit=e=>{
   }
   ended=mode==='classic'?run.rounds===10:lives===0
   // Save at the final answer even if the player leaves before opening the summary.
-  if(ended)record=saveGame(mode,run)
+  if(ended){
+    record=saveGame(mode,run)
+    window.gameGoal?.('game_finish',{mode,score:run.points,rounds:run.rounds})
+    if(mode==='classic'&&run.points===1000)window.gameGoal?.('perfect_game',{mode})
+  }
   reveal(true)
   showComparison(slider.valueAsNumber/Number(slider.max),Math.log10(item.grams)/6)
   get('title').textContent=weightGrams===item.grams?'Точно!':won>=90?'Почти точно!':won>=50?'Близко!':'Мимо!'
@@ -1189,7 +1196,7 @@ get('leave').onsubmit=e=>{
   get('leave').close()
   home()
 }
-get('again').onclick=()=>start(mode)
+get('again').onclick=()=>start(mode,true)
 get('help').onclick=()=>get('instructions').showModal()
 const chooser=get('chooseMode')
 get('begin').onclick=()=>chooser.showModal()

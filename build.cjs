@@ -13,11 +13,13 @@ for(const item of items){
 }
 const icon='data:image/svg+xml;base64,'+fs.readFileSync('favicon.svg').toString('base64')
 const output=read('index.html')
+  .replace(/  <!-- Yandex\.Metrika counter -->[\s\S]*?<!-- \/Yandex\.Metrika counter -->\r?\n/,'')
   .replaceAll('"favicon.svg"','"'+icon+'"')
   .replace(/<link rel="stylesheet" href="style\.css(?:\?v=\d+)?"\s*\/?\s*>/,()=>'<style>'+read('style.css')+'</style>')
   .replace('<script src="items.js">',()=>'<script>const embedded='+JSON.stringify(embedded)+'</script>\n<script src="items.js">')
   .replace(/<script src="(\w+\.js)(?:\?v=\d+)?"><\/script>/g,(_,src)=>'<script>\n'+read(src)+'\n</script>')
   .replace('</html>',()=>'<!-- Microsoft Fluent Emoji\n'+read('data/LICENSE.txt')+'\n-->\n</html>')
 assert(output.includes('<style>') && !output.includes('<script src='),'Offline assets missing')
+assert(!output.includes('mc.yandex.ru'),'Analytics should not be bundled offline')
 fs.writeFileSync('WeightGuessr.html',output)
 console.log(items.length+' items, '+Math.round(Buffer.byteLength(output)/1024)+' KiB')

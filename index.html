@@ -5,6 +5,35 @@
   <title>WeightGuesser — Сколько весит?</title>
   <link rel="icon" type="image/svg+xml" sizes="any" href="favicon.svg" />
   <link rel="stylesheet" href="style.css?v=4" />
+  <!-- Yandex.Metrika counter -->
+  <script>
+    (() => {
+      if (location.origin !== 'https://aleksandrgarin.github.io' ||
+          !location.pathname.startsWith('/weightguesser/')) return
+      const counter = 115069349
+      const src = 'https://mc.yandex.ru/metrika/tag.js?id=' + counter
+      window.ym = window.ym || function () {
+        (window.ym.a = window.ym.a || []).push(arguments)
+      }
+      window.ym.l = Date.now()
+      if (!Array.from(document.scripts).some(script => script.src === src)) {
+        const tag = document.createElement('script')
+        tag.async = true
+        tag.src = src
+        document.head.append(tag)
+      }
+      window.ym(counter, 'init', {
+        ssr: true, referrer: document.referrer, url: location.href,
+        accurateTrackBounce: true, trackLinks: true, clickmap: true, webvisor: false
+      })
+      window.gameGoal = (event, params) => {
+        try {
+          window.ym(counter, 'reachGoal', event, params)
+        } catch { /* Analytics must never interrupt a game. */ }
+      }
+    })()
+  </script>
+  <!-- /Yandex.Metrika counter -->
   <header>
     <button id="brand" type="button" aria-label="WeightGuesser — в главное меню" disabled>
       <img src="favicon.svg" alt="" width="38" height="38" />
@@ -243,5 +272,5 @@
   <script src="sound.js?v=2"></script>
   <script src="effects.js"></script>
   <script src="stats.js?v=3"></script>
-  <script src="game.js?v=4"></script>
+  <script src="game.js?v=5"></script>
 </html>
